@@ -41,7 +41,7 @@ export default function Projects() {
           <div>
             <div className="flex items-center gap-3 flex-wrap">
               <span className="eyebrow">{t.projects.kicker}</span>
-              <span className="move-tag"><span className="glyph">♗</span> 3. Bb5</span>
+              <span className="move-tag"><span className="glyph">♗</span> 4. O-O</span>
             </div>
             <h2 className="heading-lg mt-6"><Split text={t.projects.title} /></h2>
           </div>

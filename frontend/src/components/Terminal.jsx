@@ -19,7 +19,7 @@ const COLOR = { gold: 'text-[#e8b04a]', red: 'text-[#ff6b5e]', green: 'text-[#9a
 // Retro ship's-computer terminal: floating >_ button (works on touch too),
 // backtick (`) toggles it from the keyboard.
 export default function Terminal() {
-  const { lang, setLang } = useLang();
+  const { lang, setLang, path } = useLang();
   const ux = UI_EXTRAS[lang] || UI_EXTRAS.cs;
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -31,8 +31,8 @@ export default function Terminal() {
   const bodyRef = useRef(null);
 
   const cmds = useMemo(
-    () => makeCommands({ setLang, navigate, close: () => setOpen(false), clear: () => setLines([]) }),
-    [setLang, navigate]
+    () => makeCommands({ setLang, navigate, path, close: () => setOpen(false), clear: () => setLines([]) }),
+    [setLang, navigate, path]
   );
 
   useEffect(() => {
@@ -122,6 +122,7 @@ export default function Terminal() {
         role="dialog"
         aria-label={ux.term}
         aria-hidden={!open}
+        inert={!open}
         className={`term-panel fixed z-[97] inset-x-2 bottom-2 md:inset-x-auto md:left-5 md:bottom-5 md:w-[600px] h-[68vh] md:h-[460px] flex flex-col rounded-2xl overflow-hidden border border-[#86c35a]/35 bg-[#030806]/95 backdrop-blur-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.95),0_0_40px_-10px_rgba(134,195,90,0.35)] ${open ? 'is-open' : ''}`}
         onClick={() => inputRef.current?.focus({ preventScroll: true })}
       >

@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import './App.css';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { LanguageProvider } from './contexts/LanguageContext';
 import Portfolio from './components/Portfolio';
-import { Toaster } from './components/ui/sonner';
-import { FireflyField } from './components/ui/firefly-field';
-import EasterEggs from './components/EasterEggs';
-import CookieConsent from './components/CookieConsent';
-import Terminal from './components/Terminal';
-import BootIntro from './components/BootIntro';
-import CursorFx from './components/CursorFx';
 // Vedlejší routy načítáme líně, ať homepage nestahuje jejich kód
 const ServicesPage = lazy(() => import('./components/ServicesPage'));
 const BlogListPage = lazy(() => import('./components/BlogListPage'));
@@ -28,9 +21,11 @@ function ScrollToTop() {
 // Scroll-reveal; restartuje se při každé navigaci
 function useReveal() {
   const { pathname } = useLocation();
+  const first = useRef(true);
   useEffect(() => {
     const els = document.querySelectorAll('.reveal');
-    els.forEach((el) => el.classList.remove('in'));
+    if (first.current) first.current = false;
+    else els.forEach((el) => el.classList.remove('in'));
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -42,7 +37,7 @@ function useReveal() {
       },
       { threshold: 0.12, rootMargin: '0px 0px -60px 0px' }
     );
-    els.forEach((el) => io.observe(el));
+    els.forEach((el) => { if (!el.classList.contains('in')) io.observe(el); });
     return () => io.disconnect();
   }, [pathname]);
 }
@@ -70,27 +65,6 @@ function useScrollVars() {
   }, []);
 }
 
-// Rasta-stripe wipe between routes (not on first load)
-function RouteWipe() {
-  const { pathname } = useLocation();
-  const first = useRef(true);
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    setN((x) => x + 1);
-    const id = setTimeout(() => setN(0), 1100);
-    return () => clearTimeout(id);
-  }, [pathname]);
-  if (!n) return null;
-  return (
-    <div key={n} className="route-wipe" aria-hidden="true">
-      <span className="bg-[#e4483c]" />
-      <span className="bg-[#e8b04a]" />
-      <span className="bg-[#86c35a]" />
-    </div>
-  );
-}
-
 // Small passive eggs: tab title when you leave, a note for curious devs
 function useLittleEggs() {
   useEffect(() => {
@@ -114,44 +88,65 @@ function Shell({ children }) {
   return <div className="page-in">{children}</div>;
 }
 
+const Extras = lazy(() => import('./components/Extras'));
+
+// Dekorace (světlušky, terminál, easter eggy, cookie lišta) se načtou až v idle,
+// ať neblokují první vykreslení; při prerenderu se vynechají.
+function Idle({ children }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (window.__PRERENDER__) return undefined;
+    const run = () => setOn(true);
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(run, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 1500);
+    return () => clearTimeout(id);
+  }, []);
+  return on ? <Suspense fallback={null}>{children}</Suspense> : null;
+}
+
+const PAGES = [
+  { cs: '/', en: '/en', el: <Portfolio /> },
+  { cs: '/sluzby', en: '/en/services', el: <ServicesPage /> },
+  { cs: '/blog', en: '/en/blog', el: <BlogListPage /> },
+  { cs: '/blog/:slug', en: '/en/blog/:slug', el: <BlogPostPage /> },
+];
+
 function Layout() {
   useScrollVars();
   useLittleEggs();
   return (
     <div className="App grain relative min-h-screen bg-[#07110c] text-[#f1e9d8]">
       <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top,#10251a_0%,#07110c_55%)]" />
-      <FireflyField className="z-0" />
       <div id="page" className="relative z-10">
         <Suspense fallback={null}>
           <Routes>
-            <Route path="/" element={<Shell><Portfolio /></Shell>} />
-            <Route path="/sluzby" element={<Shell><ServicesPage /></Shell>} />
-            <Route path="/services" element={<Shell><ServicesPage /></Shell>} />
-            <Route path="/blog" element={<Shell><BlogListPage /></Shell>} />
-            <Route path="/blog/:slug" element={<Shell><BlogPostPage /></Shell>} />
+            {PAGES.flatMap((p) => [
+              <Route key={p.cs} path={p.cs} element={<Shell>{p.el}</Shell>} />,
+              <Route key={p.en} path={p.en} element={<Shell>{p.el}</Shell>} />,
+            ])}
+            <Route path="/services" element={<Navigate to="/en/services/" replace />} />
             <Route path="*" element={<Shell><NotFound /></Shell>} />
           </Routes>
         </Suspense>
       </div>
-      <Toaster theme="dark" position="top-center" />
-      <CookieConsent />
-      <EasterEggs />
-      <Terminal />
-      <CursorFx />
-      <RouteWipe />
-      <BootIntro />
+      <Idle>
+        <Extras />
+      </Idle>
     </div>
   );
 }
 
 function App() {
   return (
-    <LanguageProvider>
-      <BrowserRouter>
+    <BrowserRouter>
+      <LanguageProvider>
         <ScrollToTop />
         <Layout />
-      </BrowserRouter>
-    </LanguageProvider>
+      </LanguageProvider>
+    </BrowserRouter>
   );
 }
 

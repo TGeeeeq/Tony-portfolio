@@ -1,16 +1,21 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Cookie } from 'lucide-react';
 import { useLang } from '../contexts/LanguageContext';
 
 export default function CookieConsent() {
   const { t } = useLang();
-  const [visible, setVisible] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return localStorage.getItem('af.consent') === null;
-  });
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    let undecided = true;
+    try { undecided = localStorage.getItem('af.consent') === null; } catch { /* storage blocked */ }
+    if (!undecided) return undefined;
+    const id = setTimeout(() => setVisible(true), 4500);
+    return () => clearTimeout(id);
+  }, []);
 
   const decide = (value) => {
-    localStorage.setItem('af.consent', value);
+    try { localStorage.setItem('af.consent', value); } catch { /* storage blocked */ }
     if (value === 'accepted') window.__afEnableAnalytics?.();
     setVisible(false);
   };

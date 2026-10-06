@@ -6,7 +6,7 @@ import { useLang } from '../contexts/LanguageContext';
 import Split from './Split';
 
 export default function BlogList() {
-  const { lang } = useLang();
+  const { lang, path } = useLang();
   const bp = BLOG_PAGE[lang];
 
   // Sort posts by date (newest first)
@@ -38,7 +38,7 @@ export default function BlogList() {
 
         <div className="mt-16">
           <Link
-            to="/"
+            to={path('/')}
             className="group inline-flex items-center gap-2 text-[#f1e9d8]/70 hover:text-[#e8b04a] transition-colors duration-300 mono text-[11px] tracking-[0.26em] uppercase"
           >
             <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform duration-300" />
@@ -51,9 +51,10 @@ export default function BlogList() {
 }
 
 function PostCard({ post, index, lang, bp }) {
+  const { path } = useLang();
   return (
     <Link
-      to={`/blog/${post.slug}`}
+      to={path(`/blog/${post.slug}`)}
       className="reveal r-zoom group relative block p-7 md:p-8 border border-[#e8b04a]/15 bg-[#0e1a14]/40 backdrop-blur-sm overflow-hidden transition-all duration-500 hover:border-[#e8b04a]/60 hover:-translate-y-1"
     >
       <div

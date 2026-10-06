@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Home, TerminalSquare } from 'lucide-react';
 import Header from './Header';
 import Footer from './Footer';
+import Seo from './Seo';
 import Split from './Split';
 import Starbug from './Starbug';
 import { UI_EXTRAS } from '../mock';
@@ -10,10 +11,11 @@ import { useLang } from '../contexts/LanguageContext';
 import { fx } from '../lib/fx';
 
 export default function NotFound() {
-  const { lang } = useLang();
+  const { lang, path } = useLang();
   const ux = UI_EXTRAS[lang] || UI_EXTRAS.cs;
   return (
     <>
+      <Seo title="404 — Antonín Figueroa" description="Stránka nenalezena." noindex />
       <Header />
       <main>
         <section className="relative min-h-[88svh] pt-36 md:pt-44 pb-24 overflow-hidden">
@@ -29,7 +31,7 @@ export default function NotFound() {
             </h1>
             <p className="body-lg mt-6">{ux.nfText}</p>
             <div className="mt-10 flex flex-wrap gap-3">
-              <Link to="/" className="btn-gold"><Home size={15} /> {ux.nfBack}</Link>
+              <Link to={path('/')} className="btn-gold"><Home size={15} /> {ux.nfBack}</Link>
               <button type="button" onClick={() => fx('terminal')} className="btn-ghost"><TerminalSquare size={15} /> {ux.term}</button>
             </div>
           </div>

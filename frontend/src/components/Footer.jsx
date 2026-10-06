@@ -79,7 +79,7 @@ export default function Footer() {
 
       <div className="container-x px-5 md:px-10 mt-6 flex justify-between flex-wrap gap-4 mono text-[10px] tracking-[0.24em] uppercase text-[#f1e9d8]/40">
         <span>© 2026 Antonín Figueroa · {t.footer.rights}</span>
-        <span className="normal-case tracking-[0.12em] text-[#f1e9d8]/30">{ux.hint} · ↑↑↓↓←→←→BA</span>
+        <span className="normal-case tracking-[0.12em] text-[#f1e9d8]/60">{ux.hint} · ↑↑↓↓←→←→BA</span>
       </div>
     </footer>
   );

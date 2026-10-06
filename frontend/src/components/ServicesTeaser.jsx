@@ -8,7 +8,7 @@ import Split from './Split';
 
 // Compact banner between Projects and Contact — links to /sluzby
 export default function ServicesTeaser() {
-  const { t, lang } = useLang();
+  const { t, lang, path } = useLang();
   const st = SERVICES_TEASER[lang];
   const p = t.pricing;
 
@@ -22,7 +22,7 @@ export default function ServicesTeaser() {
     <section id="services" className="section pt-4">
       <div className="container-x">
         <Link
-          to="/sluzby"
+          to={path('/sluzby')}
           onMouseMove={trackSpot}
           className="reveal r-flip group spotlight block overflow-hidden rounded-[1.5rem] border border-[#f1e9d8]/10 bg-[#0c1912]/80 backdrop-blur-sm transition-all duration-500 hover:border-[#e8b04a]/50"
         >
@@ -36,7 +36,7 @@ export default function ServicesTeaser() {
               <div className="max-w-xl">
                 <div className="flex items-center gap-3 flex-wrap">
                   <span className="eyebrow">{st.kicker}</span>
-                  <span className="move-tag"><span className="glyph">♔</span> 4. O-O</span>
+                  <span className="move-tag"><span className="glyph">♔</span> 3. Bb5</span>
                 </div>
                 <h2 className="heading-lg mt-6 text-[#f1e9d8] group-hover:text-[#e8b04a] transition-colors duration-500">
                   <Split text={st.title} />
@@ -59,7 +59,7 @@ export default function ServicesTeaser() {
                     <span className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${c.c}1f`, color: c.c }}>
                       <c.Icon size={17} />
                     </span>
-                    <span className="mono text-[10px] text-[#f1e9d8]/30">0{i + 1}</span>
+                    <span className="mono text-[10px] text-[#f1e9d8]/60">0{i + 1}</span>
                   </div>
                   <div className="display mt-5 text-[1.05rem] leading-tight text-[#f1e9d8]">{c.title}</div>
                   <div className="mt-2 mono text-[10px] tracking-[0.18em] uppercase" style={{ color: c.c }}>{c.kind}</div>

@@ -87,7 +87,7 @@ function TierCard({ tier, text, p, index }) {
 }
 
 export default function Services() {
-  const { t, lang } = useLang();
+  const { t, lang, path } = useLang();
   const p = t.pricing;
   const navigate = useNavigate();
 
@@ -103,7 +103,7 @@ export default function Services() {
   ].filter(Boolean);
 
   const goContact = () => {
-    navigate('/');
+    navigate(path('/'));
     setTimeout(() => {
       const el = document.getElementById('contact');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -344,7 +344,7 @@ export default function Services() {
         {/* Footer row: back */}
         <div className="mt-12">
           <Link
-            to="/"
+            to={path('/')}
             className="group inline-flex items-center gap-2 text-[#f1e9d8]/70 hover:text-[#e8b04a] transition-colors duration-300 mono text-[11px] tracking-[0.26em] uppercase"
           >
             <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform duration-300" />

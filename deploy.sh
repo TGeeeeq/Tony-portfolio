@@ -16,8 +16,8 @@ if [[ ! -f .env.deploy ]]; then
   exit 1
 fi
 
-echo "▸ Building frontend…"
-( cd frontend && CI=false GENERATE_SOURCEMAP=false yarn build )
+echo "▸ Building + prerendering frontend (needs Chromium: first run downloads it)…"
+( cd frontend && npx playwright-core install chromium && CI=false GENERATE_SOURCEMAP=false yarn build:static )
 
 set -a; . ./.env.deploy; set +a
 : "${FTP_HOST:?missing in .env.deploy}" "${FTP_USER:?missing in .env.deploy}" "${FTP_PASS:?missing in .env.deploy}"

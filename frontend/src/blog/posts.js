@@ -308,7 +308,7 @@ export const POSTS = [
   
   {
   id: 'strach-z-ai-je-stary',
-  slug: 'proc-se-bojime-ai-a-proc-jsme-se-mýlili-vzdy-predtim',
+  slug: 'proc-se-bojime-ai-a-proc-jsme-se-mylili-vzdy-predtim',
   date: '2026-05-15',
   accent: '#8b7355',
   readTime: 9,

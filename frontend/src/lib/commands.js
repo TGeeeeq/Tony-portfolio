@@ -1,3 +1,4 @@
+import { setFancy } from './fancy';
 import { fx } from './fx';
 import { riddim, sfx } from './riddim';
 
@@ -60,14 +61,14 @@ function stardate() {
 
 export const QUICK = ['help', 'nox', 'lumos', 'warp', 'smeg', 'matrix', 'leviosa', 'deal', 'riddim'];
 
-export function makeCommands({ setLang, navigate, close, clear }) {
+export function makeCommands({ setLang, navigate, path, close, clear }) {
   const cmds = {
     help: () => [
       { t: 'Commands — magic, sci-fi & other mischief:', c: 'gold' },
       'nox · lumos · wingardium leviosa · accio <section> · alohomora · expelliarmus · mischief managed',
       'smeg · red alert · holly · kryten · rimmer · lister · cat · talkie · starbug · ace',
       'warp · engage · beam me up · matrix · red pill · blue pill · crawl · hal · 42 · 88mph',
-      'tardis · exterminate · hello there · i\'ll be back · barrel roll · konami · stardate',
+      'fancy · plain · boot (extra effects) · tardis · exterminate · hello there · i\'ll be back · barrel roll · konami · stardate',
       'deal (poker) · e4 (chess) · roll · riddim · stop · lang <cs|en|ru|es> · whoami · ls · sudo · clear · exit',
     ],
     '?': () => cmds.help(),
@@ -91,7 +92,7 @@ export function makeCommands({ setLang, navigate, close, clear }) {
     'lumos maxima': () => { fx('lumos'); fx('flash'); return ['LUMOS MAXIMA!']; },
     'wingardium leviosa': () => { fx('leviosa'); return ['It’s Levi-O-sa, not Levio-SA. 🪶']; },
     leviosa: () => cmds['wingardium leviosa'](),
-    alohomora: () => { setTimeout(() => navigate('/sluzby'), 600); close(); return ['🔓 Unlocking the services wing…']; },
+    alohomora: () => { setTimeout(() => navigate(path('/sluzby')), 600); close(); return ['🔓 Unlocking the services wing…']; },
     expelliarmus: () => { fx('expelliarmus'); return ['Expelliarmus! Your cursor has been disarmed. (for 3 seconds)']; },
     'mischief managed': () => { fx('lumos'); setTimeout(close, 700); return ['The map wipes itself clean…']; },
     'i solemnly swear that i am up to no good': () => ['The Marauder’s Map unfolds at the bottom of the page. 👣'],
@@ -101,7 +102,7 @@ export function makeCommands({ setLang, navigate, close, clear }) {
       if (!id) return ['Accio what? Try: accio projects · accio contact · accio about'];
       close();
       setTimeout(() => {
-        if (window.location.pathname !== '/') navigate('/');
+        if (!['/', '/en', '/en/'].includes(window.location.pathname)) navigate(path('/'));
         setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 200);
       }, 200);
       return [`Accio ${arg}! 🧹`];
@@ -118,6 +119,9 @@ export function makeCommands({ setLang, navigate, close, clear }) {
     ace: () => ['Ace Rimmer: “Smoke me a kipper, I’ll be back for breakfast.” What a guy!'],
     talkie: () => ['Talkie Toaster: “Would you like some toast?” … “No.” … “A muffin?” … “NO!” … “Ah, so you’re a waffle man!”'],
     toast: () => cmds.talkie(),
+    fancy: () => { setFancy(true); fx('boot'); return ['Fancy mode ON — firefly cursor, route wipes, Starbug patrols. (type "plain" to calm down)']; },
+    plain: () => { setFancy(false); return ['Fancy mode OFF. Boring, but fast.']; },
+    boot: () => { fx('boot'); setTimeout(close, 300); return ['Rebooting HOLLY OS 6000…']; },
     starbug: () => { fx('starbug'); return ['Starbug 1 launching from the mid-section… 🛸']; },
     'boys from the dwarf': () => ['🎸 It’s cold outside, there’s no kind of atmosphere…'],
     'jmc': () => ['Jupiter Mining Corporation — crew status: 1 human, 1 hologram, 1 cat, 1 mechanoid.'],

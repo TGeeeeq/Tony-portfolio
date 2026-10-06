@@ -3,7 +3,7 @@ import { ArrowDown, Compass, Sparkles } from 'lucide-react';
 import { useLang } from '../contexts/LanguageContext';
 import HeroPortrait from './HeroPortrait';
 import Split from './Split';
-import Starbug from './Starbug';
+import LazyStarbug from './LazyStarbug';
 
 // Deterministic PRNG so the meadow looks the same on every render
 function rng(seed) {
@@ -65,6 +65,7 @@ export default function Hero() {
   const [star, setStar] = useState(false);
 
   useEffect(() => {
+    if (window.__PRERENDER__) return undefined;
     const tick = () => {
       const d = new Date();
       const p = (n) => String(n).padStart(2, '0');
@@ -90,22 +91,22 @@ export default function Hero() {
       <div className="pointer-events-none absolute top-1/4 -right-40 w-[520px] h-[520px] rounded-full bg-[#86c35a]/[0.07] blur-[140px]" />
       <div className="px-sun pointer-events-none absolute left-[22%] md:left-[34%] bottom-0 w-[420px] h-[260px] rounded-full bg-[#e4483c]/[0.16] blur-[90px]" />
       <div className="px-sun pointer-events-none absolute inset-0"><div className="red-dwarf pointer-events-none absolute left-[8%] md:left-[44%] bottom-[30px] md:bottom-[26px] w-16 h-16 md:w-40 md:h-40 rounded-full bg-[radial-gradient(circle_at_40%_35%,#ffb08a_0%,#ff6a4d_38%,#d8392e_70%,#b02a22_100%)] shadow-[0_0_60px_18px_rgba(228,72,60,0.35),0_0_160px_40px_rgba(228,72,60,0.18)]" /></div>
-      <Starbug />
+      <LazyStarbug />
 
       <div className="container-x px-5 md:px-10 grid lg:grid-cols-12 gap-14 lg:gap-8 items-center relative">
         <div className="lg:col-span-7 relative z-10 px-slow hero-fade">
-          <div className="animate-fade-up flex items-center gap-3 flex-wrap" style={{ animationDelay: `calc(var(--boot, 0ms) + 100ms)` }}>
+          <div className="animate-fade-up flex items-center gap-3 flex-wrap" style={{ animationDelay: `0ms` }}>
             <span className="eyebrow">{t.hero.eyebrow}</span>
             <span className="move-tag"><span className="glyph">♙</span> 1. e4</span>
           </div>
           <h1 className="heading-xl mt-7" key={lang}>
-            <Split text={t.hero.title} accent={1} accentClass="gold-text" auto delay="calc(var(--boot, 0ms) + 200ms)" />
+            <Split text={t.hero.title} accent={1} accentClass="gold-text" auto delay={0} />
           </h1>
-          <p className="body-lg mt-7 animate-fade-up" style={{ animationDelay: `calc(var(--boot, 0ms) + 650ms)` }}>
+          <p className="body-lg mt-7 animate-fade-up" style={{ animationDelay: `120ms` }}>
             {t.hero.subtitle}
           </p>
-          <div className="mt-10 flex flex-wrap gap-3 animate-fade-up" style={{ animationDelay: `calc(var(--boot, 0ms) + 800ms)` }}>
-            <button onClick={() => go('projects')} className="btn-gold">
+          <div className="mt-10 flex flex-wrap gap-3 animate-fade-up" style={{ animationDelay: `180ms` }}>
+            <button onClick={() => go('services')} className="btn-gold">
               <Compass size={15} /> {t.hero.cta1}
             </button>
             <button onClick={() => go('contact')} className="btn-ghost">
@@ -113,14 +114,14 @@ export default function Hero() {
             </button>
           </div>
 
-          <div className="mt-12 flex flex-wrap gap-x-7 gap-y-2 mono text-[10px] tracking-[0.24em] uppercase text-[#f1e9d8]/40 animate-fade-up" style={{ animationDelay: `calc(var(--boot, 0ms) + 950ms)` }}>
+          <div className="mt-12 flex flex-wrap gap-x-7 gap-y-2 mono text-[10px] tracking-[0.24em] uppercase text-[#f1e9d8]/40 animate-fade-up" style={{ animationDelay: `240ms` }}>
             <span className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-[#86c35a] animate-blink-soft" /> {t.hero.scanLabel}</span>
             <span>{t.hero.coords}</span>
             <button type="button" onClick={() => setStar((v) => !v)} title="Captain's log" className="tabular-nums text-[#e8b04a]/70 hover:text-[#e8b04a] uppercase tracking-[0.24em]">{time}</button>
           </div>
         </div>
 
-        <div className="lg:col-span-5 flex justify-center lg:justify-end animate-fade-up px-up" style={{ animationDelay: `calc(var(--boot, 0ms) + 450ms)` }}>
+        <div className="lg:col-span-5 flex justify-center lg:justify-end animate-fade-up px-up" style={{ animationDelay: `60ms` }}>
           <HeroPortrait lang={lang} />
         </div>
       </div>

@@ -29,7 +29,7 @@ FTP_PASS=<heslo z Forpsi adminu>
 FTP_REMOTE=/www
 ```
 
-Skript: buildne frontend (`CI=false GENERATE_SOURCEMAP=false yarn build`) a nahraje `frontend/build/` přes lftp.
+Skript: buildne frontend + prerenderuje stránky (`yarn build:static` = `craco build` + `scripts/prerender.mjs`, Playwright/Chromium; první běh stáhne Chromium) a nahraje `frontend/build/` přes lftp. Prerender nikdy nespouštět dvakrát nad stejným buildem (skript to odmítne) — vždy nejdřív čistý build.
 
 ### Checklist pro deploy session
 Až uživatel spustí Claude Code z počítače:
@@ -51,6 +51,13 @@ Detailní checklist: `.claude/skills/read-before-edit/SKILL.md`.
 - Veškerý obsah a překlady (CS/EN/RU/ES) v `frontend/src/mock.js`
 - Komponenty v `frontend/src/components/`
 - Statická média v `frontend/public/media/`
+
+## Změny 2026-10-06 — SEO/AI čitelnost + výkon
+- Prerender: `frontend/scripts/prerender.mjs` projde routy crawlem odkazů, uloží statické HTML (`/index.html`, `/en/`, `/sluzby/`, `/blog/...`), vygeneruje `sitemap.xml` + `404.html`. Hydratace přes `hydrateRoot` (script vkládá `<!--$-->`/`<!-- -->` markery, jinak React hlásí #418). Při prerenderu je `window.__PRERENDER__`; cokoliv s časem/náhodou/storage v renderu rozbije hydrataci.
+- Jazyky: CS na `/…`, EN na `/en/…` (indexované, hreflang), RU/ES jen přepínač (stav, ne URL). `path()` z `useLang()` vrací lokalizovanou cestu s lomítkem na konci; všechny interní odkazy jdou přes něj. Hlavičky řeší `components/Seo.jsx`.
+- Výkon: fonty self-hosted (`public/fonts`, inline @font-face v index.html), dekorace (`Extras.jsx`: světlušky, terminál, cookie, easter eggy) se načítají až v idle, cookie lišta po 4,5 s. Boot intro, route wipe, kurzor a Starbug jsou vypnuté — zapíná je terminálový příkaz `fancy` (`plain` vypne, `boot` přehraje intro).
+- Pořadí sekcí: Hero → zájmy → O mně → Služby → Projekty → Kontakt (šachové tahy 3. Bb5 a 4. O-O prohozeny).
+- Cíl webu: neziskovky, spolky, malé podniky; cena vždy po domluvě.
 
 ## Co bylo naposledy změněno (2026-10-01) — redesign „noční louka"
 - Paleta: noc #07110c, zlatá #e8b04a, zelená #86c35a, červená #e4483c; fonty Unbounded (nadpisy) + Cormorant (italic akcenty) + Onest (text) + JetBrains Mono

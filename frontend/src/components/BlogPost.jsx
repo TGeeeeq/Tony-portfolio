@@ -3,9 +3,10 @@ import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, Clock, ExternalLink } from 'lucide-react';
 import { POSTS, BLOG_PAGE } from '../blog/posts';
 import { useLang } from '../contexts/LanguageContext';
+import Seo from './Seo';
 
 export default function BlogPost() {
-  const { lang } = useLang();
+  const { lang, path } = useLang();
   const { slug } = useParams();
   const bp = BLOG_PAGE[lang];
   const post = POSTS.find((p) => p.slug === slug);
@@ -14,12 +15,23 @@ export default function BlogPost() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [slug]);
 
-  if (!post) return <Navigate to="/blog" replace />;
+  if (!post) return <Navigate to={path('/blog')} replace />;
 
   const blocks = post.body[lang] || post.body.cs || [];
 
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title[lang] || post.title.cs,
+    description: post.excerpt[lang] || post.excerpt.cs,
+    datePublished: post.date,
+    inLanguage: lang === 'en' ? 'en' : 'cs',
+    author: { '@type': 'Person', name: 'Antonín Figueroa', url: 'https://www.antoninfigueroa.cz' },
+  };
+
   return (
     <article className="section pt-36 md:pt-44 relative overflow-hidden">
+      <Seo title={`${post.title[lang] || post.title.cs} — Antonín Figueroa`} description={post.excerpt[lang] || post.excerpt.cs} jsonLd={ld} />
       <div className="pointer-events-none absolute -top-20 -left-40 w-[600px] h-[600px] rounded-full blur-[120px]" style={{ background: `${post.accent}14` }} />
 
       <div className="container-x relative max-w-3xl">
@@ -56,7 +68,7 @@ export default function BlogPost() {
         <div className="divider-rune my-12" />
         <div className="flex items-center justify-between flex-wrap gap-4">
           <Link
-            to="/blog"
+            to={path('/blog')}
             className="group inline-flex items-center gap-2 text-[#f1e9d8]/70 hover:text-[#e8b04a] transition-colors duration-300 mono text-[11px] tracking-[0.26em] uppercase"
           >
             <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform duration-300" />

@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
+import { onFx } from '../lib/fx';
 
 const LINES = [
   'HOLLY OS 6000 — JMC MINING SHIP RED DWARF',
@@ -11,14 +12,17 @@ const LINES = [
 
 // Once-per-session sci-fi boot screen that irises open onto the meadow
 export default function BootIntro() {
-  const [phase, setPhase] = useState(() => {
-    try {
-      if (sessionStorage.getItem('af.booted')) return 'done';
-    } catch { /* storage blocked */ }
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'done';
-    return 'boot';
-  });
+  const [phase, setPhase] = useState('done');
   const [n, setN] = useState(0);
+
+  useEffect(
+    () => onFx(({ type }) => {
+      if (type !== 'boot') return;
+      setN(0);
+      setPhase('boot');
+    }),
+    []
+  );
 
   // Hold the hero's entrance animations until the iris opens
   useLayoutEffect(() => {
@@ -29,12 +33,11 @@ export default function BootIntro() {
 
   useEffect(() => {
     if (phase !== 'boot') return;
-    try { sessionStorage.setItem('af.booted', '1'); } catch { /* ignore */ }
     const id = setInterval(() => setN((x) => x + 1), 170);
     const t1 = setTimeout(() => setPhase('open'), 1350);
     const t2 = setTimeout(() => setPhase('done'), 2250);
     return () => { clearInterval(id); clearTimeout(t1); clearTimeout(t2); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase]);
 
   if (phase === 'done') return null;
   return (

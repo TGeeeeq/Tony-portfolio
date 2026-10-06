@@ -7,17 +7,19 @@ import Projects from './Projects';
 import ServicesTeaser from './ServicesTeaser';
 import Contact from './Contact';
 import Footer from './Footer';
+import Seo from './Seo';
 
 export default function Portfolio() {
   return (
     <>
+      <Seo />
       <Header />
       <main>
         <Hero />
         <InterestsBand />
         <About />
-        <Projects />
         <ServicesTeaser />
+        <Projects />
         <Contact />
       </main>
       <Footer />

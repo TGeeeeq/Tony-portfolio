@@ -71,7 +71,7 @@ code, .mono { font-family: 'JetBrains Mono', monospace; }
 @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes spin-rev { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
 @keyframes drift { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
-@keyframes fade-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fade-up { from { opacity: 0.01; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.6deg); } }
@@ -85,7 +85,7 @@ code, .mono { font-family: 'JetBrains Mono', monospace; }
 .animate-spin-rev { animation: spin-rev 32s linear infinite; }
 .animate-drift { animation: drift 6s ease-in-out infinite; }
 .animate-blink-soft { animation: blink-soft 1.6s ease-in-out infinite; }
-.animate-fade-up { animation: fade-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.animate-fade-up { animation: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2,0.7,0.2,1); }
 .reveal.in { opacity: 1; transform: translateY(0); }
 
@@ -295,7 +295,7 @@ code, .mono { font-family: 'JetBrains Mono', monospace; }
 .sw > span { display: inline-block; transform: translateY(110%) rotate(5deg); opacity: 0; transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.8s ease; transition-delay: calc(var(--i) * 55ms + 80ms); }
 .reveal.in .sw > span { transform: none; opacity: 1; }
 @keyframes sw-in { from { transform: translateY(110%) rotate(5deg); opacity: 0; } to { transform: none; opacity: 1; } }
-.sw-auto .sw > span { animation: sw-in 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 70ms + var(--d0, 300ms)); transition: none; }
+.sw-auto .sw > span { animation: sw-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 50ms + var(--d0, 150ms)); transition: none; }
 
 /* Reveal variants */
 .reveal.r-left { transform: translateX(-60px); }
@@ -317,8 +317,8 @@ code, .mono { font-family: 'JetBrains Mono', monospace; }
 .hero-fade { opacity: calc(1 - var(--sy, 0) / 900); }
 
 /* Page enter + route wipe */
-@keyframes page-in { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-.page-in { animation: page-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes page-in { from { opacity: 0.01; } to { opacity: 1; } }
+.page-in { animation: page-in 0.3s ease-out both; }
 @keyframes wipe { 0% { transform: translateX(-101%); } 45%, 55% { transform: translateX(0); } 100% { transform: translateX(101%); } }
 .route-wipe { position: fixed; inset: 0; z-index: 110; pointer-events: none; display: flex; flex-direction: column; }
 .route-wipe span { flex: 1; animation: wipe 0.95s cubic-bezier(0.7, 0, 0.3, 1) both; }
