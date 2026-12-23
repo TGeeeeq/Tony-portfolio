@@ -10,7 +10,7 @@ Web je live od 2026-10-01. FTP nejde z cloudové session Claude Code (port 21 je
 1. **GitHub Action `Deploy to Forpsi`** (`.github/workflows/deploy-forpsi.yml`): běží po merge do `main` nebo ručně přes Run workflow, jde spustit i z telefonu. Potřebuje secret `FTP_PASSWORD` a povolené FTP přihlášení z USA ve Forpsi (admin → Webhosting → doména → FTP).
 2. **Lokálně:** `git pull origin main && ./deploy.sh` (potřebuje `.env.deploy`).
 
-Starší běhy akce (červen 2026) končily chybou FTP 530. Pravděpodobná příčina je omezení FTP podle země ve Forpsi, zatím neověřeno. Podrobnosti a nouzový postup přes WebFTP: `DEPLOY_NOTES.md`.
+Akce poprvé prošla 2026-12-23, po povolení USA ve Forpsi a uložení hesla. Kdyby se vrátila chyba FTP 530, zkontroluj obojí. Podrobnosti a nouzový postup přes WebFTP: `DEPLOY_NOTES.md`.
 
 ## Pravidla pro práci se soubory — VŽDY DODRŽUJ
 
