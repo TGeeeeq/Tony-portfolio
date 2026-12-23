@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import AFLogo from './AFLogo';
@@ -20,6 +21,7 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   const ref = useRef(null);
+  const menuBtn = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
   const onHome = location.pathname === '/';
@@ -33,7 +35,7 @@ export default function Header() {
       let tone = 'paper';
       document.querySelectorAll('[data-tone]').forEach((el) => {
         const r = el.getBoundingClientRect();
-        if (r.top <= 34 && r.bottom > 34) tone = el.dataset.tone;
+        if (r.top <= 34 && r.bottom > 34 && r.left <= 0) tone = el.dataset.tone;
       });
       setSolid(tone !== 'seam');
       if (tone !== 'seam') ref.current?.style.setProperty('--hx', tone === 'carbon' ? '-20px' : '200vw');
@@ -49,9 +51,18 @@ export default function Header() {
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
-    document.body.style.overflow = 'hidden';
+    const root = document.documentElement;
+    const app = document.getElementById('root');
+    const back = menuBtn.current;
+    root.style.overflow = 'hidden';
+    app.inert = true;
     window.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); };
+    return () => {
+      root.style.overflow = '';
+      app.inert = false;
+      window.removeEventListener('keydown', onKey);
+      back?.focus({ preventScroll: true });
+    };
   }, [open]);
 
   const items = [
@@ -73,7 +84,7 @@ export default function Header() {
 
   const goHome = (e) => {
     if (e?.detail === 3) fx('terminal');
-    if (onHome) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (onHome) window.scrollTo({ top: 0, behavior: 'auto' });
     else navigate('/');
   };
 
@@ -101,7 +112,7 @@ export default function Header() {
           </nav>
           <div className="flex items-center gap-1">
             <div className="hidden sm:flex items-center">{langs(tab)}</div>
-            <button type="button" className="lg:hidden w-11 h-11 -mr-2 grid place-items-center" onClick={() => setOpen(true)} aria-label={s.menu} aria-expanded={open} {...tab}>
+            <button ref={twin ? undefined : menuBtn} type="button" className="lg:hidden w-11 h-11 -mr-2 grid place-items-center" onClick={() => setOpen(true)} aria-label={s.menu} aria-expanded={open} {...tab}>
               <Menu size={22} />
             </button>
           </div>
@@ -116,11 +127,11 @@ export default function Header() {
         {bar(false)}
         {bar(true)}
       </header>
-      {open && (
+      {open && createPortal(
         <div className="fixed inset-0 z-[98] on-carbon flex flex-col overflow-y-auto" role="dialog" aria-modal="true" aria-label={s.menu}>
           <div className="wrap w-full flex items-center justify-between h-[68px] shrink-0">
             <span className="brand"><AFLogo size={30} /> Antonín Figueroa</span>
-            <button type="button" autoFocus onClick={() => setOpen(false)} aria-label="×" className="w-11 h-11 -mr-2 grid place-items-center"><X size={22} /></button>
+            <button type="button" autoFocus onClick={() => setOpen(false)} aria-label={s.close} className="w-11 h-11 -mr-2 grid place-items-center"><X size={22} /></button>
           </div>
           <nav className="wrap w-full flex-1 flex flex-col justify-center py-8">
             {items.map((it) => (
@@ -130,7 +141,8 @@ export default function Header() {
             ))}
           </nav>
           <div className="wrap w-full pb-8 flex gap-2 -ml-2">{langs({})}</div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

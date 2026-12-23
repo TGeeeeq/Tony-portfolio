@@ -557,6 +557,7 @@ export async function createWorld(canvas, { small = false, tall = false, still =
       if (m) { m.map?.dispose?.(); m.dispose?.(); }
     }));
     renderer.dispose();
+    renderer.forceContextLoss();
   };
 
   loadHerd.then(() => onReady?.());

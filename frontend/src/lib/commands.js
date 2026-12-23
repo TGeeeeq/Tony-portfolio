@@ -7,7 +7,7 @@ import { riddim, sfx } from './riddim';
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-export const HOLLY = [
+const HOLLY = [
   'Holly: “I’ve got an IQ of 6000 — same IQ as 6000 PE teachers.”',
   'Holly: “Emergency. There’s an emergency going on. It’s still going on.”',
   'Holly: “They’re dead, Dave. Everybody’s dead.”',
@@ -27,6 +27,8 @@ const CAT = ['Cat: “Stick a bandage on it. It’s a cute look.”', 'Cat: “W
 const SUITS = ['♠', '♥', '♦', '♣'];
 const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 
+const HANDS = ['High card — bluff it.', 'One pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'STRAIGHT FLUSH 🤯'];
+
 export function dealCards() {
   const deck = [];
   RANKS.forEach((r, ri) => SUITS.forEach((s) => deck.push({ r, ri, s })));
@@ -41,15 +43,15 @@ export function dealCards() {
   const flush = hand.every((c) => c.s === hand[0].s);
   const idx = hand.map((c) => c.ri).sort((a, b) => a - b);
   const straight = new Set(idx).size === 5 && (idx[4] - idx[0] === 4 || idx.join() === '0,1,2,3,12');
-  const name =
-    straight && flush ? 'STRAIGHT FLUSH 🤯' :
-    groups[0] === 4 ? 'Four of a kind' :
-    groups[0] === 3 && groups[1] === 2 ? 'Full house' :
-    flush ? 'Flush' : straight ? 'Straight' :
-    groups[0] === 3 ? 'Three of a kind' :
-    groups[0] === 2 && groups[1] === 2 ? 'Two pair' :
-    groups[0] === 2 ? 'One pair' : 'High card — bluff it.';
-  return { hand, name };
+  const rank =
+    straight && flush ? 8 :
+    groups[0] === 4 ? 7 :
+    groups[0] === 3 && groups[1] === 2 ? 6 :
+    flush ? 5 : straight ? 4 :
+    groups[0] === 3 ? 3 :
+    groups[0] === 2 && groups[1] === 2 ? 2 :
+    groups[0] === 2 ? 1 : 0;
+  return { hand, rank, name: HANDS[rank] };
 }
 
 function dealHand() {

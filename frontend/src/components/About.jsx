@@ -37,7 +37,7 @@ export default function About() {
             ))}
           </div>
         </div>
-        <div className="split-half on-carbon">
+        <div className="split-half on-carbon" data-tone="carbon">
           <h2 className="h2 reveal">{code}</h2>
           <div className="mt-12 md:mt-20 grid sm:grid-cols-2 gap-10 reveal">
             <div className="rule pt-4">

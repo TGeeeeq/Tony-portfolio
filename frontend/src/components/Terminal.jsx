@@ -25,14 +25,14 @@ export default function Terminal() {
   const [open, setOpen] = useState(false);
   const [tucked, setTucked] = useState(false);
 
-  // On phones the button steps aside while you read on, back when you scroll up
+  // Where it would cover text the button steps aside while you read on, back when you scroll up
   useEffect(() => {
     let y = window.scrollY;
     const on = () => {
       const n = window.scrollY;
       if (Math.abs(n - y) < 8) return;
       const end = n + window.innerHeight > document.documentElement.scrollHeight - 160;
-      setTucked(window.innerWidth < 768 && n > y && n > 200 && !end);
+      setTucked(window.innerWidth < 1400 && n > y && n > 200 && !end);
       y = n;
     };
     window.addEventListener('scroll', on, { passive: true });
@@ -43,6 +43,8 @@ export default function Terminal() {
   const [hist, setHist] = useState([]);
   const [hIdx, setHIdx] = useState(-1);
   const inputRef = useRef(null);
+  const fabRef = useRef(null);
+  const wasOpen = useRef(false);
   const bodyRef = useRef(null);
 
   const cmds = useMemo(
@@ -51,7 +53,12 @@ export default function Terminal() {
   );
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      if (wasOpen.current) fabRef.current?.focus({ preventScroll: true });
+      wasOpen.current = false;
+      return;
+    }
+    wasOpen.current = true;
     if (!lines.length) {
       setLines([
         ...BANNER.map((t) => ({ t, c: 'green', pre: true })),
@@ -82,7 +89,7 @@ export default function Terminal() {
     const off = onFx(({ type }) => {
       if (type === 'terminal') setOpen(true);
       // on small screens get the panel out of the way so the effect is visible
-      else if (VISUAL.includes(type) && window.innerWidth < 768) tm = setTimeout(() => setOpen(false), 350);
+      else if (VISUAL.includes(type) && window.innerWidth < 1400) tm = setTimeout(() => setOpen(false), 350);
     });
     return () => { window.removeEventListener('keydown', onKey); off(); clearTimeout(tm); };
   }, []);
@@ -123,6 +130,7 @@ export default function Terminal() {
   return (
     <>
       <button
+        ref={fabRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={ux.term}

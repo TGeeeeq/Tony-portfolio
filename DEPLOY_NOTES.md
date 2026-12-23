@@ -15,7 +15,7 @@ The June 2026 runs all ended with FTP 530. The country restriction is the likely
 
 Trade-off: with the USA allowed, the password alone protects FTP. Use a long unique one, or allow the country only for the time of a deploy.
 
-The upload tries verified TLS first and falls back to plain FTP with a warning.
+The upload uses verified TLS if the server has it, then unverified TLS, then plain FTP. The weaker two print a warning.
 
 ## 2. Local
 

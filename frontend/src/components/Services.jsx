@@ -140,7 +140,7 @@ export default function Services() {
           <h2 className="h3 !text-[clamp(1.5rem,2.4vw,2.2rem)]">{p.barter.heading}</h2>
           <p className="soft mt-5 max-w-[32em]">{p.barter.text}</p>
         </div>
-        <div className="split-half on-carbon">
+        <div className="split-half on-carbon" data-tone="carbon">
           <h2 className="h3 !text-[clamp(1.5rem,2.4vw,2.2rem)]">{p.grants.heading}</h2>
           <p className="soft mt-5 max-w-[32em]">{p.grants.text}</p>
         </div>

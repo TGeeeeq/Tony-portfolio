@@ -18,7 +18,7 @@ function Plate({ p, ratio }) {
   const inner = <img src={p.shot} alt="" width={1500} height={900} loading="lazy" decoding="async" />;
   if (!p.shot) {
     return (
-      <div className="plate grid place-items-center" style={{ aspectRatio: ratio, background: '#cfdcb4' }}>
+      <div className="plate !grid place-items-center" style={{ aspectRatio: ratio, background: '#cfdcb4' }}>
         <img src={p.logo} alt="" loading="lazy" decoding="async" className="!w-[46%] !h-auto aspect-square rounded-full !object-center" style={{ clipPath: 'circle(47.5% at 50% 50%)' }} />
       </div>
     );

@@ -150,6 +150,7 @@ export default function EasterEggs() {
       else if (typed.endsWith('warp')) { fx('warp'); sfx('warp'); }
       else if (typed.endsWith('matrix')) fx('matrix');
       else if (typed.endsWith('leviosa')) fx('leviosa');
+      else if (typed.endsWith('expelliarmus')) fx('expelliarmus');
       else if (typed.endsWith('tardis')) fx('tardis');
       else if (typed.endsWith('help')) fx('terminal');
     };

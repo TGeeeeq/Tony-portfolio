@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { fx, onFx } from '../lib/fx';
 
 // Starbug (Red Dwarf's shuttle) drifts across the hero sky now and then;
-// tapping it calls the ship's computer. 
+// tapping it calls the ship's computer.
 export default function Starbug() {
   const [run, setRun] = useState(0);
 
@@ -22,7 +22,7 @@ export default function Starbug() {
         onClick={hail}
         aria-label="Starbug"
         tabIndex={-1}
-        className={`starbug absolute z-20 top-[16%] md:top-[12%] left-0 w-[64px] md:w-[86px] ${run ? 'starbug-now' : ''}`}
+        className={`starbug absolute z-10 top-[16%] md:top-[12%] left-0 w-[64px] md:w-[86px] ${run ? 'starbug-now' : ''}`}
       >
         <svg viewBox="0 0 120 60" className="w-full h-auto drop-shadow-[0_0_10px_rgba(154,230,110,0.45)]" aria-hidden="true">
           <ellipse cx="14" cy="32" rx="12" ry="5" fill="#9ae66e" opacity="0.35" className="starbug-flame" />

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { useLang } from '../contexts/LanguageContext';
+import Clock from './Clock';
 import { CONTACT, SEAM, UI_EXTRAS } from '../mock';
 
 // Marauder's-map footsteps wandering towards Louka
@@ -41,7 +42,7 @@ export default function Footer() {
   const ux = UI_EXTRAS[lang] || UI_EXTRAS.cs;
   const s = SEAM[lang] || SEAM.cs;
   return (
-    <footer className="on-carbon pb-24 md:pb-10" data-tone="carbon">
+    <footer className="on-carbon pb-24 min-[1400px]:pb-10" data-tone="carbon">
       <div className="wrap">
         <div className="rule pt-10 grid md:grid-cols-12 gap-10">
           <p className="h3 md:col-span-6 max-w-[14em]">{t.footer.tagline}</p>
@@ -53,6 +54,7 @@ export default function Footer() {
           <div className="md:col-span-3 small">
             <p className="soft">{s.where}</p>
             <p className="mt-2.5 tabular-nums">49°47′41.668″ N<br />15°23′25.923″ E<br />Louka</p>
+            <Clock label={s.clock} />
           </div>
         </div>
         <div className="mt-8 opacity-70"><Footsteps /></div>

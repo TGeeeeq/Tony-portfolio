@@ -1,28 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MoveHorizontal } from 'lucide-react';
 import { useLang } from '../contexts/LanguageContext';
 import { SEAM } from '../mock';
 import { onFx } from '../lib/fx';
-import { stardate } from '../lib/stardate';
+import { goTo } from '../lib/goto';
+import Clock from './Clock';
 import Starbug from './Starbug';
 
 const TILT = 0.12;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const isNox = () => document.documentElement.classList.contains('is-nox');
 const ease = (t) => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); };
-
-function Clock({ label, ...rest }) {
-  const [star, setStar] = useState(false);
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <button type="button" onClick={() => setStar((v) => !v)} aria-label={label} title="Captain’s log" className="tabular-nums min-h-[44px]" {...rest}>
-      {star ? `Stardate ${stardate(now, 2)}` : `${now.toISOString().slice(11, 19)} UTC`}
-    </button>
-  );
-}
 
 // The same copy is laid out twice, once per world; the seam decides which
 // one you see. Only the living copy is exposed to assistive tech.
@@ -48,7 +36,7 @@ function Copy({ twin, go }) {
           <span className="pl-[52px] md:pl-[64px]">{twin ? '' : s.living}</span>
           {twin && (
             <span className="flex items-center gap-x-5 flex-wrap justify-end">
-              <span className="hidden md:inline"><Clock label={s.clock} tabIndex={-1} /></span>
+              <span className="hidden lg:inline"><Clock label={s.clock} tabIndex={-1} /></span>
               <span>{s.twin}</span>
             </span>
           )}
@@ -78,7 +66,15 @@ function syncTitle(root) {
   to.firstChild.data = lines.join('\n');
 }
 
+// The scene is composed for either a tall or a wide frame, so turning the
+// phone builds it again.
 export default function Hero() {
+  const [turn, setTurn] = useState(0);
+  const onTurn = useCallback(() => setTurn((n) => n + 1), []);
+  return <HeroStage key={turn} onTurn={onTurn} />;
+}
+
+function HeroStage({ onTurn }) {
   const { lang } = useLang();
   const s = SEAM[lang] || SEAM.cs;
   const hero = useRef(null);
@@ -90,15 +86,16 @@ export default function Hero() {
   useEffect(() => {
     const root = document.documentElement;
     const el = stage.current;
+    const section = hero.current;
     const header = document.getElementById('site-header');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let world = null, raf = 0, dead = false, visible = true, last = 0, slow = 0, frames = 0, lastSx = null;
+    let world = null, raf = 0, dead = false, visible = true, last = 0, slow = 0, frames = 0, tall = false, turnTm;
     let W = 1, H = 1;
     const home = () => (W / H < 0.8 ? 0.56 : 0.66);
     let aim = null, seam = 1.25, drag = null, start = 0;
 
     const progress = () => {
-      const r = hero.current.getBoundingClientRect();
+      const r = section.getBoundingClientRect();
       return clamp(-r.top / Math.max(1, r.height - H), 0, 1);
     };
 
@@ -115,8 +112,10 @@ export default function Hero() {
       el.style.setProperty('--roots', roots.toFixed(3));
       el.classList.toggle('no-copy', copy < 0.02);
       el.classList.toggle('no-roots', roots < 0.02);
-      if (header && sx !== lastSx) header.style.setProperty('--hx', `${(sx + so).toFixed(1)}px`);
-      lastSx = sx;
+      if (header && section.getBoundingClientRect().bottom > 34) {
+        const hx = `${(sx + so).toFixed(1)}px`;
+        if (header.style.getPropertyValue('--hx') !== hx) header.style.setProperty('--hx', hx);
+      }
       grip.current?.setAttribute('aria-valuenow', Math.round(seam * 100));
       return { p, sx };
     };
@@ -162,6 +161,8 @@ export default function Hero() {
       world?.resize(W, H);
       layout();
       kick();
+      clearTimeout(turnTm);
+      if (world && W / H < 0.8 !== tall) turnTm = setTimeout(onTurn, 250);
     };
     const ro = new ResizeObserver(resize);
     ro.observe(el);
@@ -173,10 +174,10 @@ export default function Hero() {
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      root.classList.toggle('at-hero', visible);
+      root.classList.toggle('at-hero', visible && !!world);
       if (visible) { last = 0; kick(); } else { cancelAnimationFrame(raf); raf = 0; }
     });
-    io.observe(hero.current);
+    io.observe(section);
 
     const setAim = (v) => { aim = clamp(v, 0.04, 0.96); kick(); };
     const onDown = (e) => {
@@ -202,7 +203,6 @@ export default function Hero() {
       const step = { ArrowLeft: -0.05, ArrowRight: 0.05, Home: -1, End: 1 }[e.key];
       if (step === undefined || !world) return;
       e.preventDefault();
-      e.stopPropagation();
       setAim((aim ?? home()) + step);
     };
     const g = grip.current;
@@ -232,17 +232,21 @@ export default function Hero() {
       try {
         const { createWorld } = await import('../three/world');
         if (dead) return;
-        const w = await createWorld(canvas.current, { small: W < 820, tall: W / H < 0.8, still: reduce });
+        tall = W / H < 0.8;
+        const w = await createWorld(canvas.current, { small: W < 820, tall, still: reduce });
         await w.ready;
         if (dead) { w.dispose(); return; }
         world = w;
+        world.state.night = isNox() ? 1 : 0;
+        root.classList.toggle('at-hero', visible);
         world.resize(W, H);
+        if (W / H < 0.8 !== tall) turnTm = setTimeout(onTurn, 250);
         el.classList.add('is-live');
         kick();
       } catch { fail(); }
     };
     const idle = window.requestIdleCallback ? requestIdleCallback(boot, { timeout: 900 }) : setTimeout(boot, 200);
-    const onLost = (e) => { e.preventDefault(); world = null; el.classList.remove('is-live'); fail(); };
+    const onLost = (e) => { e.preventDefault(); world = null; el.classList.remove('is-live'); root.classList.remove('at-hero'); fail(); };
     const cv = canvas.current;
     cv.addEventListener('webglcontextlost', onLost);
 
@@ -250,6 +254,7 @@ export default function Hero() {
       dead = true;
       if (window.cancelIdleCallback) cancelIdleCallback(idle); else clearTimeout(idle);
       clearTimeout(redTm);
+      clearTimeout(turnTm);
       cancelAnimationFrame(raf);
       cv.removeEventListener('webglcontextlost', onLost);
       ro.disconnect();
@@ -264,7 +269,7 @@ export default function Hero() {
       root.classList.remove('at-hero');
       world?.dispose();
     };
-  }, []);
+  }, [onTurn]);
 
   useEffect(() => {
     const el = stage.current;
@@ -279,22 +284,28 @@ export default function Hero() {
     };
   }, [lang]);
 
-  const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  // Focus lands on the living copy; show the ring on its twin as well
+  const mirror = (e) => {
+    const [from, to] = ['.side-day', '.side-twin'].map((q) => [...stage.current.querySelectorAll(`${q} .btn`)]);
+    const i = from.indexOf(e.target);
+    if (i >= 0) to[i]?.classList.toggle('is-focus', e.type === 'focus' && e.target.matches(':focus-visible'));
+  };
+
 
   return (
     <section id="top" ref={hero} className="hero" data-tone="seam">
       <div ref={stage} className="stage no-roots">
         <canvas ref={canvas} aria-hidden="true" />
-        <div className="side side-day"><Copy go={go} /></div>
+        <div className="side side-day" onFocus={mirror} onBlur={mirror}><Copy go={goTo} /></div>
         <div className="side side-twin" aria-hidden="true">
           {Object.keys(s.herd).map((k) => (
             <div key={k} className="detect" ref={(n) => { boxes.current[k] = n; }} style={{ width: 0, height: 0, visibility: 'hidden' }}>
               <i /><i /><i /><i /><span>{s.herd[k]}</span>
             </div>
           ))}
-          <Copy twin go={go} />
-          <Starbug />
+          <Copy twin go={goTo} />
         </div>
+        <Starbug />
         <div className="seam-line" aria-hidden="true" />
         <div className="hero-roots on-carbon !bg-transparent">
           <div className="wrap">

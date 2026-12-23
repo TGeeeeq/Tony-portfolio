@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import { CABINET, INTERESTS, UI_EXTRAS } from '../mock';
 import { useLang } from '../contexts/LanguageContext';
 import { fx } from '../lib/fx';
-import { sfx } from '../lib/riddim';
-import { dealCards, HOLLY } from '../lib/commands';
+import { riddim, sfx } from '../lib/riddim';
+import { dealCards } from '../lib/commands';
 import SectionHead from './SectionHead';
 import KnightsTour from './KnightsTour';
 import VinylPlayer from './VinylPlayer';
 
 const Chip = ({ children, ...p }) => <button type="button" className="chip-btn" {...p}>{children}</button>;
+
+const MUSIC = ['ska', 'reggae'];
 
 const SPELLS = [
   ['Lumos', () => fx('lumos')],
@@ -17,7 +19,7 @@ const SPELLS = [
   ['Expelliarmus', () => fx('expelliarmus')],
 ];
 
-function Poker({ again }) {
+function Poker({ again, hands }) {
   const [deal, setDeal] = useState(() => ({ ...dealCards(), n: 0 }));
   return (
     <>
@@ -29,7 +31,7 @@ function Poker({ again }) {
           </div>
         ))}
       </div>
-      <p aria-live="polite">{deal.name}</p>
+      <p aria-live="polite">{hands[deal.rank]}</p>
       <Chip onClick={() => setDeal((d) => ({ ...dealCards(), n: d.n + 1 }))}>{again}</Chip>
     </>
   );
@@ -39,7 +41,7 @@ function RedDwarf({ c }) {
   const [q, setQ] = useState(-1);
   return (
     <>
-      <p className="h3 sharp text-center max-w-[20em] min-h-[4.8em] flex items-center" aria-live="polite">{q < 0 ? c[0] : HOLLY[q % HOLLY.length].replace('Holly: ', '')}</p>
+      <p className="h3 sharp text-center max-w-[20em] min-h-[4.8em] flex items-center" aria-live="polite">{q < 0 ? c[0] : c[3][q % c[3].length]}</p>
       <div className="flex flex-wrap justify-center gap-2">
         <Chip onClick={() => setQ((v) => v + 1)}>{c[1]}</Chip>
         <Chip onClick={() => { fx('redalert'); sfx('alert'); }}>{c[2]}</Chip>
@@ -51,7 +53,7 @@ function RedDwarf({ c }) {
 function Stage({ id, lang }) {
   const c = (CABINET[lang] || CABINET.cs)[id];
   const night = (on) => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
     setTimeout(() => fx(on ? 'nox' : 'lumos'), 700);
   };
   const Note = <p className="soft text-center max-w-[26em]">{c[0]}</p>;
@@ -75,7 +77,7 @@ function Stage({ id, lang }) {
         </>
       );
     case 'chess': return <><KnightsTour />{Note}</>;
-    case 'poker': return <><Poker again={c[1]} />{Note}</>;
+    case 'poker': return <><Poker again={c[1]} hands={c[2]} />{Note}</>;
     case 'games':
       return (
         <>
@@ -113,8 +115,9 @@ export default function Interests() {
             {INTERESTS.map((it) => (
               <li key={it.id}>
                 <button type="button" className={`pick ${on === it.id ? 'is-on' : ''}`} aria-pressed={on === it.id} aria-controls="cabinet" onClick={() => {
+                  if (MUSIC.includes(on) && !MUSIC.includes(it.id)) riddim.stop();
                   setOn(it.id);
-                  if (window.innerWidth < 1024) setTimeout(() => document.getElementById('cabinet')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+                  if (window.innerWidth < 1024) setTimeout(() => document.getElementById('cabinet')?.scrollIntoView({ behavior: 'auto', block: 'center' }), 60);
                 }}>
                   {it[lang] || it.cs}
                 </button>

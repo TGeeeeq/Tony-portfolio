@@ -17,7 +17,7 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    <div className="fixed z-[95] inset-x-3 bottom-3 sm:left-auto sm:right-5 sm:bottom-5 sm:w-[400px] on-carbon rounded-[6px] p-5 border border-white/20" role="region" aria-label="Cookies">
+    <div className="fixed z-[100] inset-x-3 bottom-3 sm:left-auto sm:right-5 sm:bottom-5 sm:w-[400px] on-carbon rounded-[6px] p-5 border border-white/20" role="region" aria-label="Cookies">
       <p className="small">{t.cookies.text}</p>
       <div className="mt-4 flex gap-2.5">
         <button type="button" onClick={() => decide('accepted')} className="btn btn-line !min-h-[44px] flex-1">{t.cookies.accept}</button>
