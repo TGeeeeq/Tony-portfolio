@@ -3,12 +3,12 @@ import { Play, Pause } from 'lucide-react';
 import { ASSETS, UI_EXTRAS } from '../mock';
 import { riddim } from '../lib/riddim';
 
-/* === Hero: "Roots & Code — LP" ===
+/* === "Roots & Code — LP" ===
    The portrait is the label of a vinyl record sliding out of a ska-checker
    sleeve. The record idles at a lazy spin; pressing play drops the tonearm,
    spins it at 33⅓ and starts a tiny synthesized ska riddim (Web Audio). */
 
-export default function HeroPortrait({ lang }) {
+export default function VinylPlayer({ lang }) {
   const stageRef = useRef(null);
   const [playing, setPlaying] = useState(riddim.isPlaying());
   const [greet, setGreet] = useState(false);
@@ -70,7 +70,7 @@ export default function HeroPortrait({ lang }) {
       ref={stageRef}
       onMouseEnter={() => setGreet(true)}
       onMouseLeave={() => setGreet(false)}
-      className={`group relative w-[318px] h-[318px] sm:w-[440px] sm:h-[440px] md:w-[500px] md:h-[500px] ${playing ? 'is-playing' : ''}`}
+      className={`group relative w-[290px] h-[290px] sm:w-[400px] sm:h-[400px] ${playing ? 'is-playing' : ''}`}
       style={{ perspective: '1100px' }}
     >
       <div
@@ -83,7 +83,7 @@ export default function HeroPortrait({ lang }) {
           <div className="absolute left-0 right-0 bottom-0 h-[13%] checker opacity-90" />
           <div className="absolute left-0 right-0 bottom-[13%] h-[5px] rasta-line" />
           <div className="absolute top-[7%] left-[8%]">
-            <div className="display text-[#f1e9d8] text-[34px] sm:text-[46px] md:text-[52px] leading-none font-semibold">
+            <div className="display text-[#f1e9d8] text-[34px] sm:text-[46px] leading-none font-semibold">
               A<span className="text-[#e8b04a]">.</span>F<span className="text-[#86c35a]">.</span>
             </div>
             <div className="mono mt-2 text-[8px] sm:text-[9px] tracking-[0.32em] uppercase text-[#f1e9d8]/60">
@@ -123,7 +123,7 @@ export default function HeroPortrait({ lang }) {
               alt="Antonín Figueroa"
               width={680}
               height={680}
-              fetchpriority="high"
+              loading="lazy"
               decoding="async"
               className="w-full h-full object-cover object-[50%_28%] scale-[1.06]"
               draggable={false}
@@ -156,9 +156,9 @@ export default function HeroPortrait({ lang }) {
         type="button"
         onClick={toggle}
         aria-pressed={playing}
-        className="absolute z-20 left-[2%] bottom-[3%] inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full border border-[#f1e9d8]/20 bg-[#07110c]/80 backdrop-blur-md text-[#f1e9d8] hover:border-[#e8b04a] transition-colors duration-300"
+        className="absolute z-20 left-[2%] bottom-[3%] inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full border border-[#e6ece6]/30 bg-[#0b0f0e] text-[#e6ece6] hover:border-white transition-colors duration-300"
       >
-        <span className="w-8 h-8 rounded-full bg-[#e8b04a] text-[#07110c] flex items-center justify-center">
+        <span className="w-8 h-8 rounded-full bg-[#e6ece6] text-[#0b0f0e] flex items-center justify-center">
           {playing ? <Pause size={14} /> : <Play size={14} className="ml-0.5" />}
         </span>
         <span className="flex items-end gap-[3px] h-4" aria-hidden="true">
@@ -166,7 +166,7 @@ export default function HeroPortrait({ lang }) {
             <span key={i} className="eq-bar w-[3px] h-full rounded-sm" style={{ animationDelay: `${d}s`, background: ['#e4483c', '#e8b04a', '#86c35a', '#e8b04a', '#e4483c'][i] }} />
           ))}
         </span>
-        <span className="mono text-[10px] tracking-[0.2em] uppercase">{playing ? ux.pause : ux.play}</span>
+        <span className="text-[15px]">{playing ? ux.pause : ux.play}</span>
       </button>
     </div>
   );

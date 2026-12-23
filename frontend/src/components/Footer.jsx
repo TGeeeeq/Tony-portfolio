@@ -1,8 +1,7 @@
 import React, { useMemo } from 'react';
-import AFLogo from './AFLogo';
 import { useLang } from '../contexts/LanguageContext';
-import { CONTACT, UI_EXTRAS } from '../mock';
-import { Instagram, Mail, MapPin } from 'lucide-react';
+import Clock from './Clock';
+import { CONTACT, SEAM, UI_EXTRAS } from '../mock';
 
 // Marauder's-map footsteps wandering towards Louka
 function Footsteps() {
@@ -21,65 +20,51 @@ function Footsteps() {
   }, []);
   return (
     <svg viewBox="0 0 900 80" className="w-full h-16 md:h-20" aria-hidden="true">
-      <path d={d} fill="none" stroke="#e8b04a" strokeOpacity="0.18" strokeDasharray="2 7" />
+      <path d={d} fill="none" stroke="#e6ece6" strokeOpacity="0.18" strokeDasharray="2 7" />
       {steps.map((s, i) => (
         <g key={i} className="footstep" style={{ animationDelay: `${s.delay}s` }} transform={`translate(${s.x} ${s.y}) rotate(${s.ang})`}>
-          <ellipse cx="0" cy="-3" rx="3.6" ry="6" fill="#e8b04a" fillOpacity="0.8" />
-          <ellipse cx="0" cy="6" rx="2.6" ry="3" fill="#e8b04a" fillOpacity="0.8" />
+          <ellipse cx="0" cy="-3" rx="3.6" ry="6" fill="#e6ece6" fillOpacity="0.8" />
+          <ellipse cx="0" cy="6" rx="2.6" ry="3" fill="#e6ece6" fillOpacity="0.8" />
         </g>
       ))}
     </svg>
   );
 }
 
+const MODELS = [
+  ['Realistic Animated Donkey, WildMesh_3D', 'https://sketchfab.com/3d-models/2b4086035df94d9e88fd0f18d34b3872'],
+  ['Cow, Josué Boisvert', 'https://sketchfab.com/3d-models/99d333e3b4e4470a8d7d38436489c001'],
+  ['Sheep, kenchoo', 'https://sketchfab.com/3d-models/08b05ae799d947f1a68c49b2d661eb53'],
+];
+
 export default function Footer() {
   const { t, lang } = useLang();
   const ux = UI_EXTRAS[lang] || UI_EXTRAS.cs;
+  const s = SEAM[lang] || SEAM.cs;
   return (
-    <footer className="relative pt-10 pb-10 mt-10">
-      <div className="checker h-3 opacity-70" />
-      <div className="rasta-line h-[3px]" />
-
-      <div className="container-x px-5 md:px-10 pt-14 grid md:grid-cols-12 gap-10 items-start">
-        <div className="md:col-span-5 flex items-start gap-4">
-          <AFLogo size={58} />
-          <div>
-            <div className="display text-lg text-[#f1e9d8]">Antonín Figueroa</div>
-            <div className="mono text-[10px] tracking-[0.28em] uppercase text-[#e8b04a]/80 mt-1">A.F. // 1988</div>
-            <p className="text-[#f1e9d8]/60 mt-4 max-w-xs italic serif text-xl leading-snug">
-              “{t.footer.tagline}”
-            </p>
+    <footer className="on-carbon pb-24 min-[1400px]:pb-10" data-tone="carbon">
+      <div className="wrap">
+        <div className="rule pt-10 grid md:grid-cols-12 gap-10">
+          <p className="h3 md:col-span-6 max-w-[14em]">{t.footer.tagline}</p>
+          <div className="md:col-span-3 small">
+            <p className="soft">{t.contact.kicker}</p>
+            <a className="link" href={`mailto:${CONTACT.email}`}>E-mail</a><br />
+            <a className="link" href={CONTACT.instagramUrl} target="_blank" rel="noreferrer">Instagram</a>
+          </div>
+          <div className="md:col-span-3 small">
+            <p className="soft">{s.where}</p>
+            <p className="mt-2.5 tabular-nums">49°47′41.668″ N<br />15°23′25.923″ E<br />Louka</p>
+            <Clock label={s.clock} />
           </div>
         </div>
-
-        <div className="md:col-span-3">
-          <span className="label-mono">{t.contact.kicker}</span>
-          <div className="mt-4 flex gap-3">
-            <a href={`mailto:${CONTACT.email}`} aria-label="E-mail" className="w-11 h-11 rounded-full border border-[#f1e9d8]/15 flex items-center justify-center text-[#e8b04a] hover:bg-[#e8b04a] hover:text-[#07110c] hover:border-[#e8b04a] transition-all duration-300">
-              <Mail size={16} />
-            </a>
-            <a href={CONTACT.instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram" className="w-11 h-11 rounded-full border border-[#f1e9d8]/15 flex items-center justify-center text-[#e8b04a] hover:bg-[#e8b04a] hover:text-[#07110c] hover:border-[#e8b04a] transition-all duration-300">
-              <Instagram size={16} />
-            </a>
-          </div>
+        <div className="mt-8 opacity-70"><Footsteps /></div>
+        <div className="mt-4 flex justify-between flex-wrap gap-x-10 gap-y-3 text-[14px] soft">
+          <span>© {new Date().getFullYear()} Antonín Figueroa. {t.footer.rights}</span>
+          <span>{ux.hint}</span>
         </div>
-
-        <div className="md:col-span-4 md:text-right">
-          <span className="label-mono">Coordinates</span>
-          <div className="mono text-[11px] tracking-[0.22em] uppercase text-[#f1e9d8]/55 mt-4 leading-relaxed">
-            49°47'41.668"N<br />15°23'25.923"E<br />
-            <span className="inline-flex items-center gap-1.5 text-[#86c35a]"><MapPin size={12} /> Louka</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="container-x px-5 md:px-10 mt-10">
-        <Footsteps />
-      </div>
-
-      <div className="container-x px-5 md:px-10 mt-6 flex justify-between flex-wrap gap-4 mono text-[10px] tracking-[0.24em] uppercase text-[#f1e9d8]/40">
-        <span>© 2026 Antonín Figueroa · {t.footer.rights}</span>
-        <span className="normal-case tracking-[0.12em] text-[#f1e9d8]/30">{ux.hint} · ↑↑↓↓←→←→BA</span>
+        <p className="mt-3 text-[13px] soft">
+          {s.models}: {MODELS.map(([n, u], i) => <React.Fragment key={u}>{i ? '; ' : ''}<a className="underline underline-offset-2" href={u} target="_blank" rel="noreferrer">{n}</a></React.Fragment>)} (<a className="underline underline-offset-2" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>)
+        </p>
       </div>
     </footer>
   );

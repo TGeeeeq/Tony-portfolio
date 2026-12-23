@@ -55,6 +55,9 @@ Actions):
 Optional repo **variable** `FTP_SERVER_DIR` overrides the remote dir (default
 `/www/`).
 
+The user must also allow FTP logins from the USA in the Forpsi admin (see
+`DEPLOY_NOTES.md`), otherwise the login fails with 530.
+
 To deploy: push to `main` (or run the workflow manually). Check the run under
 the repo's Actions tab. The agent can confirm status via the GitHub MCP tools
 (`mcp__github__actions_list` / `actions_get` / `get_job_logs`).
@@ -67,7 +70,7 @@ When Claude Code runs locally (FTP port reachable), upload with curl or lftp:
 cd frontend && yarn install --frozen-lockfile && yarn build
 # mirror build/ to the web root
 lftp -u "www.antoninfigueroa.cz,PASSWORD" ftpx.forpsi.com \
-  -e "set ftp:ssl-allow no; mirror -R --delete --verbose frontend/build/ /www/; bye"
+  -e "set ftp:ssl-allow no; mirror -R --verbose frontend/build/ /www/; bye"
 ```
 
 or per-file with curl:

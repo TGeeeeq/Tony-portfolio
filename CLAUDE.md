@@ -3,39 +3,14 @@
 CRA + craco frontend v `frontend/`. Produkční build jde do `frontend/build/`.
 Živý web: **https://www.antoninfigueroa.cz** — hosting Forpsi (shared FTP hosting).
 
-## Deploy na Forpsi — PŘEČTI NA ZAČÁTKU KAŽDÉ SESSION
+## Deploy na Forpsi
 
-**Stav k 2026-06-19:** Kód je v `main`, ale web ještě NENÍ live — deploy nebyl spuštěn.
+Web je live od 2026-10-01. FTP nejde z cloudové session Claude Code (port 21 je blokovaný), proto dvě cesty:
 
-### Proč deploy nejde z cloudu
-Claude Code na webu/mobilu běží v izolovaném cloudovém kontejneru.
-FTP port 21 je blokován. GitHub Actions jsou blokovány Forpsi (vrací 530).
-**Deploy jde jen z lokálního počítače uživatele.**
+1. **GitHub Action `Deploy to Forpsi`** (`.github/workflows/deploy-forpsi.yml`): běží po merge do `main` nebo ručně přes Run workflow, jde spustit i z telefonu. Potřebuje secret `FTP_PASSWORD` a povolené FTP přihlášení z USA ve Forpsi (admin → Webhosting → doména → FTP).
+2. **Lokálně:** `git pull origin main && ./deploy.sh` (potřebuje `.env.deploy`).
 
-### Jak deployovat (spustit z lokálního terminálu)
-```bash
-# 1. Pull nejnovější main
-git pull origin main
-
-# 2. Spustit deploy skript (potřebuje .env.deploy)
-./deploy.sh
-```
-
-Soubor `.env.deploy` (git-ignored, musí existovat lokálně):
-```
-FTP_HOST=ftpx.forpsi.com
-FTP_USER=www.antoninfigueroa.cz
-FTP_PASS=<heslo z Forpsi adminu>
-FTP_REMOTE=/www
-```
-
-Skript: buildne frontend (`CI=false GENERATE_SOURCEMAP=false yarn build`) a nahraje `frontend/build/` přes lftp.
-
-### Checklist pro deploy session
-Až uživatel spustí Claude Code z počítače:
-1. Připomenout: `git pull origin main && ./deploy.sh`
-2. Ověřit, že `.env.deploy` existuje a má správné heslo
-3. Po deployi zkontrolovat https://www.antoninfigueroa.cz
+Akce poprvé prošla 2026-12-23, po povolení USA ve Forpsi a uložení hesla. Kdyby se vrátila chyba FTP 530, zkontroluj obojí. Podrobnosti a nouzový postup přes WebFTP: `DEPLOY_NOTES.md`.
 
 ## Pravidla pro práci se soubory — VŽDY DODRŽUJ
 
@@ -52,15 +27,15 @@ Detailní checklist: `.claude/skills/read-before-edit/SKILL.md`.
 - Komponenty v `frontend/src/components/`
 - Statická média v `frontend/public/media/`
 
-## Co bylo naposledy změněno (2026-10-01) — redesign „noční louka"
-- Paleta: noc #07110c, zlatá #e8b04a, zelená #86c35a, červená #e4483c; fonty Unbounded (nadpisy) + Cormorant (italic akcenty) + Onest (text) + JetBrains Mono
-- Hero: vinyl s portrétem jako labelem (`HeroPortrait.jsx`), tlačítko pustí syntetizovaný ska riddim (`lib/riddim.js`), louka + červený trpaslík
-- Pozadí: světlušky + mycelium síť (`ui/firefly-field.jsx`, nahradilo MatrixRain); pás zálib `InterestsBand.jsx`
-- O mně: jezdcova procházka (šachy); Poslání: poker karty; sekce mají šachové tahy 1. e4 …
-- Easter eggy (`EasterEggs.jsx`): nox / lumos / smeg / Konami; texty v `UI_EXTRAS` + `INTERESTS` v mock.js
-- v2: terminál `Terminal.jsx` (tlačítko >_ vlevo dole, klávesa `), příkazy v `lib/commands.js`, efekty přes event bus `lib/fx.js` → `EasterEggs.jsx`
-- v2: boot intro (`BootIntro.jsx`, 1× za session), přechody rout (`RouteWipe` v App.js), odhalování nadpisů po slovech (`Split.jsx`), reveal varianty `r-left/r-right/r-zoom/r-blur/r-flip/r-deal` v index.css, scroll proměnné `--sy/--scroll/--vel`, kurzor `CursorFx.jsx`, Starbug `Starbug.jsx`, 404 `NotFound.jsx`
-- Pozor: počáteční transformace reveal animací nesmí přetékat do šířky (mobil se pak oddálí) — `.section` i html/body mají `overflow-x: clip`
+## Design (2026-12-23): „živý svět / digitální dvojče"
+- Hero: jedna 3D scéna (three.js, `src/three/world.js` + `generate.js`) rozdělená šikmým švem. Vlevo louka, vpravo tatáž scéna jako bodový sken a kořeny jako síť. Šev jde táhnout (`Hero.jsx`), při scrollu se kamera ponoří do kořenů. Bez WebGL se ukáže `media/hero-still.webp`
+- Text hera je vykreslený dvakrát (`.side-day`, `.side-twin`) a oříznutý přes `--sx`/`--so`; zalomení titulku synchronizuje `syncTitle`
+- Zvířata: `public/models/herd.glb` (Karel, Avala, Pogo), modely CC BY 4.0 → **autoři v patičce musí zůstat**
+- Paleta v `index.css`: paper #f1f3eb, ink #131a15, carbon #0b0f0e, jediný akcent vlčí mák #c93d25 (na tmavé #ff6b4a). Font Geologica (na digitální straně osa SHRP 100), JetBrains Mono jen v terminálu. Fonty jsou self-hosted
+- Sekce mají `data-tone="paper|carbon|seam"`, podle toho se barví hlavička
+- `Interests.jsx`: záliby jako hratelný seznam (louka v noci, terminál, jezdcova procházka, poker, Louka Run, kouzla, Holly, vinyl)
+- Šachové tahy u sekcí tvoří legální partii: 1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qh5 Nf6 5. Qxf7#
+- Easter eggy: psaní `nox`/`lumos`/`smeg`/`warp`/…, Konami, terminál (klávesa ` nebo tlačítko >_), příkazy v `lib/commands.js`, efekty přes `lib/fx.js` → `EasterEggs.jsx`. Boot obrazovka se spouští příkazem `reboot`
 
 ## Změny 2026-07-11
 - Platební možnosti: poznámka „peníze / Bitcoin a kryptoměny / výměnný obchod" na hlavní stránce (ServicesTeaser) + rozšířená barter sekce na /sluzby (všechny 4 jazyky)

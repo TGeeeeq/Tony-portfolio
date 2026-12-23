@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Cookie } from 'lucide-react';
 import { useLang } from '../contexts/LanguageContext';
 
 export default function CookieConsent() {
@@ -18,22 +17,11 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-[100] border-t border-[#e8b04a]/25 bg-[#07110c]/95 backdrop-blur-md">
-      <div className="container-x py-5 flex flex-col sm:flex-row sm:items-center gap-4">
-        <span className="w-9 h-9 shrink-0 border border-[#e8b04a]/40 flex items-center justify-center text-[#e8b04a]">
-          <Cookie size={16} />
-        </span>
-        <p className="flex-1 text-[13px] leading-relaxed text-[#f1e9d8]/80">
-          {t.cookies.text}
-        </p>
-        <div className="flex gap-3 shrink-0">
-          <button onClick={() => decide('declined')} className="btn-ghost text-[12px] px-5 py-2.5">
-            {t.cookies.decline}
-          </button>
-          <button onClick={() => decide('accepted')} className="btn-gold text-[12px] px-5 py-2.5">
-            {t.cookies.accept}
-          </button>
-        </div>
+    <div className="fixed z-[100] inset-x-3 bottom-3 sm:left-auto sm:right-5 sm:bottom-5 sm:w-[400px] on-carbon rounded-[6px] p-5 border border-white/20" role="region" aria-label="Cookies">
+      <p className="small">{t.cookies.text}</p>
+      <div className="mt-4 flex gap-2.5">
+        <button type="button" onClick={() => decide('accepted')} className="btn btn-line !min-h-[44px] flex-1">{t.cookies.accept}</button>
+        <button type="button" onClick={() => decide('declined')} className="btn btn-line !min-h-[44px] flex-1">{t.cookies.decline}</button>
       </div>
     </div>
   );

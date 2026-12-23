@@ -1,4 +1,5 @@
-import React, { useEffect, useLayoutEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { onFx } from '../lib/fx';
 
 const LINES = [
   'HOLLY OS 6000 — JMC MINING SHIP RED DWARF',
@@ -9,32 +10,26 @@ const LINES = [
   'welcome aboard, smeghead ✦',
 ];
 
-// Once-per-session sci-fi boot screen that irises open onto the meadow
+// Red Dwarf boot screen that irises open onto the page. Runs on demand:
+// type "reboot" in the terminal.
 export default function BootIntro() {
-  const [phase, setPhase] = useState(() => {
-    try {
-      if (sessionStorage.getItem('af.booted')) return 'done';
-    } catch { /* storage blocked */ }
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'done';
-    return 'boot';
-  });
+  const [phase, setPhase] = useState('done');
   const [n, setN] = useState(0);
 
-  // Hold the hero's entrance animations until the iris opens
-  useLayoutEffect(() => {
-    const root = document.documentElement.style;
-    if (phase === 'boot') root.setProperty('--boot', '1350ms');
-    if (phase === 'done') root.setProperty('--boot', '0ms');
-  }, [phase]);
+  useEffect(() => onFx(({ type }) => { if (type === 'boot') { setN(0); setPhase('boot'); } }), []);
 
   useEffect(() => {
-    if (phase !== 'boot') return;
-    try { sessionStorage.setItem('af.booted', '1'); } catch { /* ignore */ }
-    const id = setInterval(() => setN((x) => x + 1), 170);
-    const t1 = setTimeout(() => setPhase('open'), 1350);
-    const t2 = setTimeout(() => setPhase('done'), 2250);
-    return () => { clearInterval(id); clearTimeout(t1); clearTimeout(t2); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    if (phase === 'boot') {
+      const id = setInterval(() => setN((x) => x + 1), 260);
+      const t = setTimeout(() => setPhase('open'), 2300);
+      return () => { clearInterval(id); clearTimeout(t); };
+    }
+    if (phase === 'open') {
+      const t = setTimeout(() => setPhase('done'), 900);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [phase]);
 
   if (phase === 'done') return null;
   return (

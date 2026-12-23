@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TerminalSquare, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { UI_EXTRAS } from '../mock';
 import { useLang } from '../contexts/LanguageContext';
 import { makeCommands, runCommand, QUICK } from '../lib/commands';
@@ -23,11 +23,28 @@ export default function Terminal() {
   const ux = UI_EXTRAS[lang] || UI_EXTRAS.cs;
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [tucked, setTucked] = useState(false);
+
+  // Where it would cover text the button steps aside while you read on, back when you scroll up
+  useEffect(() => {
+    let y = window.scrollY;
+    const on = () => {
+      const n = window.scrollY;
+      if (Math.abs(n - y) < 8) return;
+      const end = n + window.innerHeight > document.documentElement.scrollHeight - 160;
+      setTucked(window.innerWidth < 1400 && n > y && n > 200 && !end);
+      y = n;
+    };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   const [lines, setLines] = useState([]);
   const [value, setValue] = useState('');
   const [hist, setHist] = useState([]);
   const [hIdx, setHIdx] = useState(-1);
   const inputRef = useRef(null);
+  const fabRef = useRef(null);
+  const wasOpen = useRef(false);
   const bodyRef = useRef(null);
 
   const cmds = useMemo(
@@ -36,7 +53,12 @@ export default function Terminal() {
   );
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      if (wasOpen.current) fabRef.current?.focus({ preventScroll: true });
+      wasOpen.current = false;
+      return;
+    }
+    wasOpen.current = true;
     if (!lines.length) {
       setLines([
         ...BANNER.map((t) => ({ t, c: 'green', pre: true })),
@@ -67,7 +89,7 @@ export default function Terminal() {
     const off = onFx(({ type }) => {
       if (type === 'terminal') setOpen(true);
       // on small screens get the panel out of the way so the effect is visible
-      else if (VISUAL.includes(type) && window.innerWidth < 768) tm = setTimeout(() => setOpen(false), 350);
+      else if (VISUAL.includes(type) && window.innerWidth < 1400) tm = setTimeout(() => setOpen(false), 350);
     });
     return () => { window.removeEventListener('keydown', onKey); off(); clearTimeout(tm); };
   }, []);
@@ -108,21 +130,21 @@ export default function Terminal() {
   return (
     <>
       <button
+        ref={fabRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={ux.term}
         aria-expanded={open}
-        className={`term-fab fixed z-[96] left-3 bottom-3 md:left-5 md:bottom-5 flex items-center gap-2 h-11 pl-3 pr-3.5 rounded-full border border-[#86c35a]/40 bg-[#07110c]/85 backdrop-blur-md text-[#9ae66e] shadow-[0_10px_30px_-10px_rgba(134,195,90,0.5)] hover:border-[#9ae66e] hover:scale-105 transition-all duration-300 ${open ? 'opacity-0 pointer-events-none' : ''}`}
+        className={`term-fab fixed z-[96] left-3 bottom-3 md:left-5 md:bottom-5 flex items-center justify-center h-12 w-12 rounded-full border border-white/25 bg-[#0b0f0e] text-[#e6ece6] hover:border-white transition duration-300 ${open ? 'opacity-0 pointer-events-none' : ''} ${tucked ? 'translate-y-20' : ''}`}
       >
-        <TerminalSquare size={17} />
-        <span className="mono text-[11px] tracking-[0.12em]">&gt;_<span className="term-caret">▍</span></span>
+        <span className="mono text-[14px]">&gt;<span className="term-caret">_</span></span>
       </button>
 
       <div
         role="dialog"
         aria-label={ux.term}
         aria-hidden={!open}
-        className={`term-panel fixed z-[97] inset-x-2 bottom-2 md:inset-x-auto md:left-5 md:bottom-5 md:w-[600px] h-[68vh] md:h-[460px] flex flex-col rounded-2xl overflow-hidden border border-[#86c35a]/35 bg-[#030806]/95 backdrop-blur-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.95),0_0_40px_-10px_rgba(134,195,90,0.35)] ${open ? 'is-open' : ''}`}
+        className={`term-panel fixed z-[97] inset-x-2 bottom-2 md:inset-x-auto md:left-5 md:bottom-5 md:w-[600px] h-[68vh] md:h-[460px] flex flex-col rounded-[8px] overflow-hidden border border-[#86c35a]/35 bg-[#030806]/95 backdrop-blur-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.95)] ${open ? 'is-open' : ''}`}
         onClick={() => inputRef.current?.focus({ preventScroll: true })}
       >
         <div className="flex items-center gap-3 px-4 py-2.5 border-b border-[#86c35a]/20 bg-[#07110c]">
@@ -131,8 +153,8 @@ export default function Terminal() {
             <span className="w-2.5 h-2.5 rounded-full bg-[#e8b04a]" />
             <span className="w-2.5 h-2.5 rounded-full bg-[#86c35a]" />
           </span>
-          <span className="mono text-[10.5px] tracking-[0.14em] text-[#9ae66e]/70 truncate">holly@red-dwarf — {ux.term.toLowerCase()}</span>
-          <button type="button" onClick={(e) => { e.stopPropagation(); setOpen(false); }} aria-label="close" className="ml-auto text-[#f1e9d8]/50 hover:text-[#e4483c] transition-colors">
+          <span className="mono text-[12px] text-[#9ae66e]/70 truncate">holly@red-dwarf — {ux.term.toLowerCase()}</span>
+          <button type="button" onClick={(e) => { e.stopPropagation(); setOpen(false); }} aria-label="close" className="ml-auto -my-2 -mr-3 grid place-items-center w-11 h-11 text-[#f1e9d8]/70 hover:text-[#ff6b4a] transition-colors">
             <X size={16} />
           </button>
         </div>
@@ -169,7 +191,7 @@ export default function Terminal() {
               type="button"
               tabIndex={open ? 0 : -1}
               onClick={(e) => { e.stopPropagation(); exec(q); }}
-              className="shrink-0 mono text-[11px] px-3 py-1.5 rounded-full border border-[#86c35a]/30 text-[#9ae66e] hover:bg-[#86c35a]/15 active:scale-95 transition-all"
+              className="shrink-0 mono text-[13px] px-3 py-2 rounded-full border border-[#86c35a]/30 text-[#9ae66e] hover:bg-[#86c35a]/15 active:scale-95 transition-all"
             >
               {q}
             </button>

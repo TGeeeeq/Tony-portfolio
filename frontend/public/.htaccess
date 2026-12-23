@@ -12,17 +12,25 @@ DirectoryIndex index.html index_forpsi.php
   RewriteRule ^ index.html [L]
 </IfModule>
 
+<IfModule mod_mime.c>
+  AddType model/gltf-binary .glb
+  AddType font/woff2 .woff2
+</IfModule>
+
 # Dlouhá cache pro hashované assety
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType text/css "access plus 1 year"
   ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
   ExpiresByType image/png "access plus 6 months"
   ExpiresByType image/jpeg "access plus 6 months"
   ExpiresByType image/webp "access plus 6 months"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType model/gltf-binary "access plus 1 month"
 </IfModule>
 <IfModule mod_headers.c>
-  <FilesMatch "\.[0-9a-f]{8}\.(js|css)$">
+  <FilesMatch "\.[0-9a-f]{8}\.(chunk\.)?(js|css)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
   # index.html se nesmí cachovat dlouho (jinak staré hashe)

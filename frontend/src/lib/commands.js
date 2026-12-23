@@ -1,3 +1,4 @@
+import { goTo } from './goto';
 import { fx } from './fx';
 import { riddim, sfx } from './riddim';
 
@@ -26,7 +27,9 @@ const CAT = ['Cat: “Stick a bandage on it. It’s a cute look.”', 'Cat: “W
 const SUITS = ['♠', '♥', '♦', '♣'];
 const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 
-function dealHand() {
+const HANDS = ['High card — bluff it.', 'One pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'STRAIGHT FLUSH 🤯'];
+
+export function dealCards() {
   const deck = [];
   RANKS.forEach((r, ri) => SUITS.forEach((s) => deck.push({ r, ri, s })));
   for (let i = deck.length - 1; i > 0; i--) {
@@ -40,14 +43,19 @@ function dealHand() {
   const flush = hand.every((c) => c.s === hand[0].s);
   const idx = hand.map((c) => c.ri).sort((a, b) => a - b);
   const straight = new Set(idx).size === 5 && (idx[4] - idx[0] === 4 || idx.join() === '0,1,2,3,12');
-  const name =
-    straight && flush ? 'STRAIGHT FLUSH 🤯' :
-    groups[0] === 4 ? 'Four of a kind' :
-    groups[0] === 3 && groups[1] === 2 ? 'Full house' :
-    flush ? 'Flush' : straight ? 'Straight' :
-    groups[0] === 3 ? 'Three of a kind' :
-    groups[0] === 2 && groups[1] === 2 ? 'Two pair' :
-    groups[0] === 2 ? 'One pair' : 'High card — bluff it.';
+  const rank =
+    straight && flush ? 8 :
+    groups[0] === 4 ? 7 :
+    groups[0] === 3 && groups[1] === 2 ? 6 :
+    flush ? 5 : straight ? 4 :
+    groups[0] === 3 ? 3 :
+    groups[0] === 2 && groups[1] === 2 ? 2 :
+    groups[0] === 2 ? 1 : 0;
+  return { hand, rank, name: HANDS[rank] };
+}
+
+function dealHand() {
+  const { hand, name } = dealCards();
   return [hand.map((c) => `${c.r}${c.s}`).join('  '), { t: `→ ${name}`, c: 'gold' }];
 }
 
@@ -68,9 +76,11 @@ export function makeCommands({ setLang, navigate, close, clear }) {
       'smeg · red alert · holly · kryten · rimmer · lister · cat · talkie · starbug · ace',
       'warp · engage · beam me up · matrix · red pill · blue pill · crawl · hal · 42 · 88mph',
       'tardis · exterminate · hello there · i\'ll be back · barrel roll · konami · stardate',
-      'deal (poker) · e4 (chess) · roll · riddim · stop · lang <cs|en|ru|es> · whoami · ls · sudo · clear · exit',
+      'deal (poker) · e4 (chess) · roll · riddim · stop · lang <cs|en|ru|es> · whoami · ls · sudo · reboot · clear · exit',
     ],
     '?': () => cmds.help(),
+    reboot: () => { fx('boot'); close(); return ['Rebooting HOLLY OS…']; },
+    boot: () => cmds.reboot(),
     whoami: () => ['guest@louka — but Holly thinks you look like a smeghead. Affectionately.'],
     ls: () => ['about.txt  projects/  services/  blog/  contact.sh  .secret_curry_recipe'],
     'cat .secret_curry_recipe': () => ['Permission denied. Lister has eaten it. Again.'],
@@ -102,7 +112,7 @@ export function makeCommands({ setLang, navigate, close, clear }) {
       close();
       setTimeout(() => {
         if (window.location.pathname !== '/') navigate('/');
-        setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 200);
+        setTimeout(() => goTo(id), 200);
       }, 200);
       return [`Accio ${arg}! 🧹`];
     },

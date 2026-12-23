@@ -5,8 +5,7 @@
 # Credentials come from .env.deploy (git-ignored):
 #   FTP_HOST, FTP_USER, FTP_PASS, FTP_REMOTE (defaults to /www)
 #
-# Why local-only: Forpsi rejects FTP logins from GitHub Actions runner IPs (530),
-# so CI auto-deploy isn't possible — run this from your own machine.
+# The same upload runs in CI: .github/workflows/deploy-forpsi.yml
 set -euo pipefail
 
 cd "$(dirname "$0")"
