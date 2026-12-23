@@ -9,7 +9,7 @@ Target: Forpsi shared hosting (Apache), https://www.antoninfigueroa.cz, web root
 One-time setup:
 
 1. Forpsi admin → Nastavení → Webhosting → domain → FTP tab. In the FTP access restriction allow the **United States** (GitHub runners are mostly there). See https://support.forpsi.com/kb/a4434/
-2. GitHub → repository Settings → Secrets and variables → Actions: `FTP_SERVER` (`ftpx.forpsi.com`), `FTP_USERNAME` (`www.antoninfigueroa.cz`), `FTP_PASSWORD`.
+2. GitHub → repository Settings → Secrets and variables → Actions → New repository secret: `FTP_PASSWORD`. Server and user name have defaults in the workflow.
 
 The June 2026 runs all ended with FTP 530. The country restriction is the likely cause, not a confirmed one: a wrong password returns 530 as well. The FTP log on the same Forpsi tab shows which it was.
 

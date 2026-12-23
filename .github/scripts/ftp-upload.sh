@@ -9,7 +9,7 @@ FTP_DIR="${FTP_DIR%/}"
 
 for v in FTP_SERVER FTP_USERNAME LFTP_PASSWORD; do
   if [[ -z "${!v:-}" ]]; then
-    echo "::error::Missing secret for $v. Add FTP_SERVER, FTP_USERNAME and FTP_PASSWORD in Settings > Secrets and variables > Actions."
+    echo "::error::Missing ${v/LFTP_/FTP_}. Add it as a repository secret in Settings > Secrets and variables > Actions."
     exit 1
   fi
 done

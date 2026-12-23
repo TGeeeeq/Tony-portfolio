@@ -3,7 +3,7 @@ name: Deploy to Forpsi
 # Builds the frontend and uploads it to Forpsi over FTP. Can be started from a
 # phone: GitHub app -> Actions -> Deploy to Forpsi -> Run workflow.
 #
-# Repository secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+# Repository secret: FTP_PASSWORD (FTP_SERVER and FTP_USERNAME override the defaults)
 # Optional repository variable: FTP_SERVER_DIR (default /www/)
 # Forpsi must accept FTP logins from outside CZ, see DEPLOY_NOTES.md.
 
@@ -55,8 +55,8 @@ jobs:
 
       - name: Upload
         env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_SERVER: ${{ secrets.FTP_SERVER || 'ftpx.forpsi.com' }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME || 'www.antoninfigueroa.cz' }}
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_DIR: ${{ vars.FTP_SERVER_DIR || '/www/' }}
         run: bash .github/scripts/ftp-upload.sh frontend/build

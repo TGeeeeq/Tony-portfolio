@@ -7,7 +7,7 @@ CRA + craco frontend v `frontend/`. Produkční build jde do `frontend/build/`.
 
 Web je live od 2026-10-01. FTP nejde z cloudové session Claude Code (port 21 je blokovaný), proto dvě cesty:
 
-1. **GitHub Action `Deploy to Forpsi`** (`.github/workflows/deploy-forpsi.yml`): běží po merge do `main` nebo ručně přes Run workflow, jde spustit i z telefonu. Potřebuje secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` a povolené FTP přihlášení z USA ve Forpsi (admin → Webhosting → doména → FTP).
+1. **GitHub Action `Deploy to Forpsi`** (`.github/workflows/deploy-forpsi.yml`): běží po merge do `main` nebo ručně přes Run workflow, jde spustit i z telefonu. Potřebuje secret `FTP_PASSWORD` a povolené FTP přihlášení z USA ve Forpsi (admin → Webhosting → doména → FTP).
 2. **Lokálně:** `git pull origin main && ./deploy.sh` (potřebuje `.env.deploy`).
 
 Starší běhy akce (červen 2026) končily chybou FTP 530. Pravděpodobná příčina je omezení FTP podle země ve Forpsi, zatím neověřeno. Podrobnosti a nouzový postup přes WebFTP: `DEPLOY_NOTES.md`.
