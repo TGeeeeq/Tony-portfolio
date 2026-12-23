@@ -9,7 +9,7 @@ export default function Starbug() {
   useEffect(() => onFx(({ type }) => type === 'starbug' && setRun((r) => r + 1)), []);
 
   const hail = () => {
-    import('sonner').then(({ toast }) => toast('Starbug 1: “Lister to Holly — we’ve found a curry planet!”'));
+    import('sonner').then(({ toast }) => toast('Starbug 1: “Lister to Holly — we’ve found a curry planet!”')).catch(() => {});
     fx('terminal');
   };
 

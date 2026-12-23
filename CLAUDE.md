@@ -28,7 +28,7 @@ Detailní checklist: `.claude/skills/read-before-edit/SKILL.md`.
 - Statická média v `frontend/public/media/`
 
 ## Design (2026-12-23): „živý svět / digitální dvojče"
-- Hero: jedna 3D scéna (three.js, `src/three/world.js` + `generate.js`) rozdělená šikmým švem. Vlevo louka, vpravo tatáž scéna jako bodový sken a kořeny jako síť. Šev jde táhnout (`Hero.jsx`), při scrollu se kamera ponoří do kořenů. Bez WebGL se ukáže `media/hero-still.webp`
+- Hero: jedna 3D scéna (three.js, `src/three/world.js` + `generate.js`) rozdělená šikmým švem. Vlevo louka, vpravo tatáž scéna jako bodový sken a kořeny jako síť. Šev jde táhnout (`Hero.jsx`), při scrollu se kamera ponoří do kořenů. Nejdřív se ukážou statické snímky `media/hero-{day,twin}-{w,t}.webp` (w = na šířku, t = na výšku), živá scéna se spustí až po načtení nebo první interakci a jen s grafickou kartou (`lib/gpu.js`). `?3d` v adrese ji vynutí. Po změně kompozice scény je nutné snímky znovu vyrenderovat (`createWorld` má parametr `frame`)
 - Text hera je vykreslený dvakrát (`.side-day`, `.side-twin`) a oříznutý přes `--sx`/`--so`; zalomení titulku synchronizuje `syncTitle`
 - Zvířata: `public/models/herd.glb` (Karel, Avala, Pogo), modely CC BY 4.0 → **autoři v patičce musí zůstat**
 - Paleta v `index.css`: paper #f1f3eb, ink #131a15, carbon #0b0f0e, jediný akcent vlčí mák #c93d25 (na tmavé #ff6b4a). Font Geologica (na digitální straně osa SHRP 100), JetBrains Mono jen v terminálu. Fonty jsou self-hosted
@@ -36,6 +36,10 @@ Detailní checklist: `.claude/skills/read-before-edit/SKILL.md`.
 - `Interests.jsx`: záliby jako hratelný seznam (louka v noci, terminál, jezdcova procházka, poker, Louka Run, kouzla, Holly, vinyl)
 - Šachové tahy u sekcí tvoří legální partii: 1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qh5 Nf6 5. Qxf7#
 - Easter eggy: psaní `nox`/`lumos`/`smeg`/`warp`/…, Konami, terminál (klávesa ` nebo tlačítko >_), příkazy v `lib/commands.js`, efekty přes `lib/fx.js` → `EasterEggs.jsx`. Boot obrazovka se spouští příkazem `reboot`
+
+- Logo: původní animovaný monogram AF (`AFLogo.jsx`). Soubory v `public/logo/` používají jiné weby → **neměnit, nemazat, nepřejmenovávat**
+- Easter eggy, terminál a toasty jsou v odloženém chunku `Extras.jsx`; události před jeho načtením přehraje `lib/early.js`
+- Tailwind čte z `components/ui/` jen `sonner` a `matrix-rain`; při použití další ui komponenty ji přidej do `tailwind.config.js`
 
 ## Změny 2026-07-11
 - Platební možnosti: poznámka „peníze / Bitcoin a kryptoměny / výměnný obchod" na hlavní stránce (ServicesTeaser) + rozšířená barter sekce na /sluzby (všechny 4 jazyky)

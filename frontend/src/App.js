@@ -10,7 +10,8 @@ import './lib/early';
 const ServicesPage = lazy(() => import('./components/ServicesPage'));
 const BlogListPage = lazy(() => import('./components/BlogListPage'));
 const BlogPostPage = lazy(() => import('./components/BlogPostPage'));
-const Extras = lazy(() => import('./components/Extras'));
+// Volitelné: když se nestáhne, web musí běžet dál
+const Extras = lazy(() => import('./components/Extras').catch(() => ({ default: () => null })));
 const NotFound = lazy(() => import('./components/NotFound'));
 
 // Při každé změně URL se stránka vyroluje nahoru

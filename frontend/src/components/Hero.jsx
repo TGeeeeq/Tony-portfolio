@@ -126,8 +126,10 @@ function HeroStage({ onTurn }) {
     const frame = (now) => {
       raf = 0;
       if (dead) return;
-      if (world && last && !document.hidden && frames++ > 20) {
-        slow = slow * 0.95 + (now - last) * 0.05;
+      // Longer gaps are a hidden tab or a pause between scrolls, not slow drawing
+      const gap = now - last;
+      if (world && !reduce && last && gap < 400 && frames++ > 20) {
+        slow = slow * 0.95 + gap * 0.05;
         if (frames > 80 && slow > 30) {
           const hopeless = slow > 60 && !forced3d;
           frames = 0;
@@ -232,12 +234,13 @@ function HeroStage({ onTurn }) {
       kick();
     });
 
+    const hideBoxes = () => Object.values(boxes.current).forEach((b) => { if (b) b.style.visibility = 'hidden'; });
     // Too slow a machine goes back to the stills
     const rest = () => {
       const w = world;
       world = null;
       el.classList.remove('is-live');
-      Object.values(boxes.current).forEach((b) => { if (b) b.style.visibility = 'hidden'; });
+      hideBoxes();
       setTimeout(() => w.dispose(), 1000);
       kick();
     };
@@ -258,7 +261,7 @@ function HeroStage({ onTurn }) {
       } catch { /* the stills stay */ }
     };
     const offQuiet = whenQuiet(() => { if (!dead && hasGpu()) boot(); });
-    const onLost = (e) => { e.preventDefault(); world = null; el.classList.remove('is-live'); kick(); };
+    const onLost = (e) => { e.preventDefault(); world = null; el.classList.remove('is-live'); hideBoxes(); kick(); };
     const cv = canvas.current;
     cv.addEventListener('webglcontextlost', onLost);
 
