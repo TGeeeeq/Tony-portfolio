@@ -1,153 +1,137 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import AFLogo from './AFLogo';
 import { useLang } from '../contexts/LanguageContext';
+import { SEAM } from '../mock';
 import { fx } from '../lib/fx';
+import { goTo } from '../lib/goto';
 
 const LANGS = [
-  { code: 'cs', label: 'CZ' },
-  { code: 'en', label: 'EN' },
-  { code: 'ru', label: 'RU' },
-  { code: 'es', label: 'ES' },
+  { code: 'cs', label: 'CZ', name: 'Čeština' },
+  { code: 'en', label: 'EN', name: 'English' },
+  { code: 'ru', label: 'RU', name: 'Русский' },
+  { code: 'es', label: 'ES', name: 'Español' },
 ];
 
 export default function Header() {
   const { lang, setLang, t } = useLang();
-  const [scrolled, setScrolled] = useState(false);
+  const s = SEAM[lang] || SEAM.cs;
   const [open, setOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
+  const ref = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
   const onHome = location.pathname === '/';
 
+  // The bar takes the tone of whatever section is underneath it. Over the hero
+  // ("seam") Hero.jsx drives --hx itself, so the two halves follow the cut.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      let tone = 'paper';
+      document.querySelectorAll('[data-tone]').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top <= 34 && r.bottom > 34) tone = el.dataset.tone;
+      });
+      setSolid(tone !== 'seam');
+      if (tone !== 'seam') ref.current?.style.setProperty('--hx', tone === 'carbon' ? '-20px' : '200vw');
+    };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(read); };
+    read();
+    const late = setTimeout(read, 400);
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
+    return () => { clearTimeout(late); cancelAnimationFrame(raf); window.removeEventListener('scroll', ask); window.removeEventListener('resize', ask); };
+  }, [location.pathname]);
 
-  // Nav items. `to` = route (takes priority). Otherwise `section` = scroll target on home.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); };
+  }, [open]);
+
   const items = [
     { id: 'about', label: t.nav.about, section: 'about' },
+    { id: 'mission', label: t.nav.mission, section: 'mission' },
     { id: 'projects', label: t.nav.projects, section: 'projects' },
     { id: 'services', label: t.nav.services, to: '/sluzby' },
-    { id: 'mission', label: t.nav.mission, section: 'mission' },
     { id: 'blog', label: t.nav.blog, to: '/blog' },
     { id: 'contact', label: t.nav.contact, section: 'contact' },
   ];
 
   const handleNav = (item) => {
     setOpen(false);
-    if (item.to) {
-      navigate(item.to);
-      return;
-    }
-    if (!onHome) {
-      // Scroll-to-section from another page: go home, then scroll
-      navigate('/', { state: { scrollTo: item.section } });
-      setTimeout(() => {
-        const el = document.getElementById(item.section);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 120);
-      return;
-    }
-    const el = document.getElementById(item.section);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (item.to) { navigate(item.to); return; }
+    const jump = () => goTo(item.section);
+    if (onHome) setTimeout(jump, 20);
+    else { navigate('/'); setTimeout(jump, 160); }
   };
 
   const goHome = (e) => {
     if (e?.detail === 3) fx('terminal');
-    if (onHome) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      navigate('/');
-    }
+    if (onHome) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else navigate('/');
+  };
+
+  const langs = (tab) => LANGS.map((l) => (
+    <button key={l.code} type="button" onClick={() => setLang(l.code)} aria-label={l.name} aria-pressed={lang === l.code} className={`lang-btn ${lang === l.code ? 'is-on' : ''}`} {...tab}>
+      {l.label}
+    </button>
+  ));
+
+  const bar = (twin) => {
+    const tab = twin ? { tabIndex: -1 } : {};
+    return (
+      <div className={`bar ${twin ? 'bar-twin' : 'bar-day'}`} aria-hidden={twin || undefined}>
+        <div className="wrap">
+          <button type="button" onClick={goHome} className="brand" aria-label={`Antonín Figueroa, ${s.home}`} {...tab}>
+            <AFLogo size={30} />
+            <span>Antonín Figueroa</span>
+          </button>
+          <nav className="hidden lg:flex items-center" aria-label={twin ? undefined : s.menu}>
+            {items.map((it) => (
+              <button key={it.id} type="button" onClick={() => handleNav(it)} className={`nav-link ${it.to && location.pathname.startsWith(it.to) ? 'is-on' : ''}`} {...tab}>
+                {it.label}
+              </button>
+            ))}
+          </nav>
+          <div className="flex items-center gap-1">
+            <div className="hidden sm:flex items-center">{langs(tab)}</div>
+            <button type="button" className="lg:hidden w-11 h-11 -mr-2 grid place-items-center" onClick={() => setOpen(true)} aria-label={s.menu} aria-expanded={open} {...tab}>
+              <Menu size={22} />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   };
 
   return (
-    <header
-      className="fixed top-0 left-0 right-0 z-50"
-    >
-      <div className="relative h-[3px] bg-[#f1e9d8]/10">
-        <div className="scroll-progress rasta-line absolute inset-0" />
-      </div>
-      <div className={`mx-3 md:mx-6 mt-3 rounded-full transition-all duration-500 ${
-        scrolled ? 'backdrop-blur-xl bg-[#07110c]/75 border border-[#f1e9d8]/10 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)]' : 'border border-transparent'
-      }`}>
-      <div className="container-x flex items-center justify-between py-2.5 pl-3 pr-2 md:pl-5 md:pr-3">
-        <button onClick={goHome} className="flex items-center gap-3 group">
-          <AFLogo size={40} />
-          <span className="hidden sm:flex flex-col items-start leading-tight">
-            <span className="display text-[#f1e9d8] text-[15px]">Antonín Figueroa</span>
-            <span className="mono text-[10px] tracking-[0.28em] text-[#e8b04a]/80 uppercase">A.F. // Portfolio</span>
-          </span>
-        </button>
-
-        <nav className="hidden lg:flex items-center gap-1 lg:gap-2">
-          {items.map((it) => {
-            const active = it.to && (location.pathname === it.to || location.pathname.startsWith(it.to + '/'));
-            return (
-              <button
-                key={it.id}
-                onClick={() => handleNav(it)}
-                className={`relative px-3 lg:px-4 py-2 rounded-full mono text-[11px] tracking-[0.16em] uppercase transition-all duration-300 group ${
-                  active ? 'text-[#07110c] bg-[#e8b04a]' : 'text-[#f1e9d8]/75 hover:text-[#f1e9d8] hover:bg-[#f1e9d8]/8'
-                }`}
-              >
+    <>
+      <header id="site-header" ref={ref} className={`site-header ${solid ? 'solid' : ''}`}>
+        {bar(false)}
+        {bar(true)}
+      </header>
+      {open && (
+        <div className="fixed inset-0 z-[98] on-carbon flex flex-col overflow-y-auto" role="dialog" aria-modal="true" aria-label={s.menu}>
+          <div className="wrap w-full flex items-center justify-between h-[68px] shrink-0">
+            <span className="brand"><AFLogo size={30} /> Antonín Figueroa</span>
+            <button type="button" autoFocus onClick={() => setOpen(false)} aria-label="×" className="w-11 h-11 -mr-2 grid place-items-center"><X size={22} /></button>
+          </div>
+          <nav className="wrap w-full flex-1 flex flex-col justify-center py-8">
+            {items.map((it) => (
+              <button key={it.id} type="button" onClick={() => handleNav(it)} className="text-left py-2.5 sharp text-[2.1rem] leading-tight tracking-[-0.035em]">
                 {it.label}
               </button>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-0.5 border border-[#f1e9d8]/12 rounded-full p-1 bg-[#07110c]/40">
-            {LANGS.map((l) => (
-              <button
-                key={l.code}
-                onClick={() => setLang(l.code)}
-                className={`text-[11px] mono tracking-[0.18em] px-2.5 py-1 rounded-full transition-all duration-300 ${
-                  lang === l.code
-                    ? 'bg-[#e8b04a] text-[#07110c]'
-                    : 'text-[#f1e9d8]/65 hover:text-[#e8b04a]'
-                }`}
-              >
-                {l.label}
-              </button>
             ))}
-          </div>
-          <button
-            className="lg:hidden ml-1 text-[#f1e9d8] p-2"
-            onClick={() => setOpen((v) => !v)}
-            aria-label="menu"
-          >
-            <span className="block w-5 h-px bg-current mb-1.5" />
-            <span className="block w-5 h-px bg-current mb-1.5" />
-            <span className="block w-3 h-px bg-current ml-auto" />
-          </button>
+          </nav>
+          <div className="wrap w-full pb-8 flex gap-2 -ml-2">{langs({})}</div>
         </div>
-      </div>
-
-      </div>
-
-      {/* mobile drawer */}
-      <div
-        className={`lg:hidden overflow-hidden transition-all duration-500 ${
-          open ? 'max-h-96 opacity-100 border-[#f1e9d8]/10' : 'max-h-0 opacity-0 border-transparent'
-        } mx-3 mt-2 rounded-3xl bg-[#07110c]/95 backdrop-blur-xl border`}
-      >
-        <div className="flex flex-col py-4 px-6">
-          {items.map((it) => (
-            <button
-              key={it.id}
-              onClick={() => handleNav(it)}
-              className="py-3 text-left text-sm tracking-[0.2em] uppercase text-[#f1e9d8]/85 hover:text-[#e8b04a]"
-            >
-              {it.label}
-            </button>
-          ))}
-        </div>
-      </div>
-    </header>
+      )}
+    </>
   );
 }

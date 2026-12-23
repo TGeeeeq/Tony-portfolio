@@ -1,31 +1,11 @@
 import React from 'react';
 
-// Animated AF monogram inside a sacred-geometry vesica
-export default function AFLogo({ size = 44, className = '' }) {
+// Monogram cut by the same seam as the hero: solid A, outlined F
+export default function AFLogo({ size = 34, className = '' }) {
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      <span className="relative" style={{ width: size, height: size }}>
-        <svg viewBox="0 0 100 100" width={size} height={size} className="absolute inset-0">
-          {/* outer rotating circles */}
-          <g className="animate-spin-slow" style={{ transformOrigin: '50% 50%' }}>
-            <circle cx="50" cy="50" r="46" fill="none" stroke="#e8b04a" strokeOpacity="0.35" strokeWidth="0.6" strokeDasharray="2 4" />
-          </g>
-          <g className="animate-spin-rev" style={{ transformOrigin: '50% 50%' }}>
-            <circle cx="50" cy="50" r="40" fill="none" stroke="#e8b04a" strokeOpacity="0.55" strokeWidth="0.5" />
-            <circle cx="50" cy="22" r="1.6" fill="#e8b04a" />
-          </g>
-          {/* inner overlapping circles - vesica */}
-          <circle cx="40" cy="50" r="22" fill="none" stroke="#e8b04a" strokeOpacity="0.7" strokeWidth="0.7" />
-          <circle cx="60" cy="50" r="22" fill="none" stroke="#e8b04a" strokeOpacity="0.7" strokeWidth="0.7" />
-        </svg>
-        <span
-          className="absolute inset-0 flex items-center justify-center serif text-[#f1e9d8]"
-          style={{ fontSize: size * 0.42, fontWeight: 500, letterSpacing: '-0.04em' }}
-        >
-          <span style={{ color: '#e8b04a' }}>A</span>
-          <span style={{ marginLeft: -size * 0.06 }}>F</span>
-        </span>
-      </span>
-    </span>
+    <svg viewBox="0 0 40 40" width={size} height={size} className={className} aria-hidden="true">
+      <path d="M2 33 12.6 7h5.1L16 21.2h-4.4l2.7-8.6L9.4 24.9h6.2L14.6 33h-1l-.1-3.9H7.9L6.4 33z" fill="currentColor" />
+      <path d="M22.3 7H38v4.3H26.2l-.9 6.8h10.2v4.2H24.8L23.5 33H19z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+    </svg>
   );
 }

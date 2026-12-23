@@ -1,0 +1,62 @@
+name: Deploy to Forpsi
+
+# Builds the frontend and uploads it to Forpsi over FTP. Can be started from a
+# phone: GitHub app -> Actions -> Deploy to Forpsi -> Run workflow.
+#
+# Repository secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+# Optional repository variable: FTP_SERVER_DIR (default /www/)
+# Forpsi must accept FTP logins from outside CZ, see DEPLOY_NOTES.md.
+
+on:
+  push:
+    branches: [main]
+    paths: ['frontend/**', '.github/workflows/deploy-forpsi.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-forpsi
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+          cache-dependency-path: frontend/yarn.lock
+
+      - name: Build
+        working-directory: frontend
+        env:
+          CI: 'false'
+          GENERATE_SOURCEMAP: 'false'
+        run: |
+          yarn install --frozen-lockfile
+          yarn build
+
+      - name: Keep the build for a manual WebFTP upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: frontend/build
+          include-hidden-files: true
+          retention-days: 14
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Upload
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ vars.FTP_SERVER_DIR || '/www/' }}
+        run: bash .github/scripts/ftp-upload.sh frontend/build

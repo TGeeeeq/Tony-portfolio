@@ -4,12 +4,10 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { LanguageProvider } from './contexts/LanguageContext';
 import Portfolio from './components/Portfolio';
 import { Toaster } from './components/ui/sonner';
-import { FireflyField } from './components/ui/firefly-field';
 import EasterEggs from './components/EasterEggs';
 import CookieConsent from './components/CookieConsent';
 import Terminal from './components/Terminal';
 import BootIntro from './components/BootIntro';
-import CursorFx from './components/CursorFx';
 // Vedlejší routy načítáme líně, ať homepage nestahuje jejich kód
 const ServicesPage = lazy(() => import('./components/ServicesPage'));
 const BlogListPage = lazy(() => import('./components/BlogListPage'));
@@ -47,48 +45,18 @@ function useReveal() {
   }, [pathname]);
 }
 
-// Scroll position, progress and velocity as CSS vars (--sy, --scroll, --vel)
-function useScrollVars() {
-  useEffect(() => {
-    const root = document.documentElement.style;
-    let raf = 0, lastY = window.scrollY, vel = 0;
-    const update = () => {
-      raf = 0;
-      const y = window.scrollY;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      vel += (Math.max(-12, Math.min(12, (y - lastY) * 0.25)) - vel) * 0.5;
-      lastY = y;
-      root.setProperty('--sy', Math.round(y));
-      root.setProperty('--scroll', max > 0 ? (y / max).toFixed(4) : 0);
-      root.setProperty('--vel', vel.toFixed(2));
-      if (Math.abs(vel) > 0.05) raf = requestAnimationFrame(() => { vel *= 0.8; update(); });
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
-  }, []);
-}
-
-// Rasta-stripe wipe between routes (not on first load)
+// A single tilted cut sweeps across between routes (not on first load)
 function RouteWipe() {
   const { pathname } = useLocation();
   const first = useRef(true);
   const [n, setN] = useState(0);
   useEffect(() => {
-    if (first.current) { first.current = false; return; }
+    if (first.current) { first.current = false; return undefined; }
     setN((x) => x + 1);
-    const id = setTimeout(() => setN(0), 1100);
+    const id = setTimeout(() => setN(0), 900);
     return () => clearTimeout(id);
   }, [pathname]);
-  if (!n) return null;
-  return (
-    <div key={n} className="route-wipe" aria-hidden="true">
-      <span className="bg-[#e4483c]" />
-      <span className="bg-[#e8b04a]" />
-      <span className="bg-[#86c35a]" />
-    </div>
-  );
+  return n ? <div key={n} className="route-wipe" aria-hidden="true" /> : null;
 }
 
 // Small passive eggs: tab title when you leave, a note for curious devs
@@ -102,8 +70,8 @@ function useLittleEggs() {
     // eslint-disable-next-line no-console
     console.log(
       '%c HOLLY OS 6000 %c Hey, fellow developer 👋  Press ` (backtick) or tap >_ and type help. Smoke me a kipper.',
-      'background:#e8b04a;color:#07110c;font-weight:bold;padding:4px 8px;border-radius:4px',
-      'color:#86c35a'
+      'background:#c93d25;color:#fff;font-weight:bold;padding:4px 8px;border-radius:4px',
+      'color:inherit'
     );
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
@@ -111,18 +79,15 @@ function useLittleEggs() {
 
 function Shell({ children }) {
   useReveal();
-  return <div className="page-in">{children}</div>;
+  return children;
 }
 
 function Layout() {
-  useScrollVars();
   useLittleEggs();
   return (
-    <div className="App grain relative min-h-screen bg-[#07110c] text-[#f1e9d8]">
-      <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top,#10251a_0%,#07110c_55%)]" />
-      <FireflyField className="z-0" />
-      <div id="page" className="relative z-10">
-        <Suspense fallback={null}>
+    <div className="App relative">
+      <div id="page">
+        <Suspense fallback={<div className="min-h-screen" />}>
           <Routes>
             <Route path="/" element={<Shell><Portfolio /></Shell>} />
             <Route path="/sluzby" element={<Shell><ServicesPage /></Shell>} />
@@ -137,7 +102,6 @@ function Layout() {
       <CookieConsent />
       <EasterEggs />
       <Terminal />
-      <CursorFx />
       <RouteWipe />
       <BootIntro />
     </div>

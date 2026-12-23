@@ -1,9 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Home, TerminalSquare } from 'lucide-react';
 import Header from './Header';
 import Footer from './Footer';
-import Split from './Split';
 import Starbug from './Starbug';
 import { UI_EXTRAS } from '../mock';
 import { useLang } from '../contexts/LanguageContext';
@@ -16,21 +14,17 @@ export default function NotFound() {
     <>
       <Header />
       <main>
-        <section className="relative min-h-[88svh] pt-36 md:pt-44 pb-24 overflow-hidden">
+        <section className="on-carbon relative min-h-[92svh] pt-32 pb-20 overflow-hidden" data-tone="carbon">
           <Starbug />
-          <div className="pointer-events-none absolute right-[8%] top-[22%] w-40 h-40 md:w-64 md:h-64 rounded-full bg-[radial-gradient(circle_at_40%_35%,#ffb08a_0%,#ff6a4d_38%,#d8392e_70%,#b02a22_100%)] shadow-[0_0_80px_24px_rgba(228,72,60,0.3)] red-dwarf" />
-          <div className="container-x px-5 md:px-10 relative">
-            <div className="display glitch-text text-[26vw] md:text-[15rem] leading-none font-semibold text-[#f1e9d8]/90 select-none">
-              4<span className="text-[#e8b04a]">0</span>4
-            </div>
-            <span className="eyebrow mt-6">{ux.nfKicker}</span>
-            <h1 className="heading-lg mt-5 max-w-3xl" key={lang}>
-              <Split text={ux.nfTitle} accent={1} accentClass="accent-serif text-[#e8b04a]" auto delay={200} />
-            </h1>
-            <p className="body-lg mt-6">{ux.nfText}</p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link to="/" className="btn-gold"><Home size={15} /> {ux.nfBack}</Link>
-              <button type="button" onClick={() => fx('terminal')} className="btn-ghost"><TerminalSquare size={15} /> {ux.term}</button>
+          <div className="pointer-events-none absolute right-[-12vw] top-[16%] w-[44vw] aspect-square rounded-full bg-[#d8452c]" aria-hidden="true" />
+          <div className="wrap relative">
+            <p className="sharp glitch-text text-[30vw] md:text-[17rem] leading-[0.85] tracking-[-0.07em] font-[350] select-none" aria-hidden="true">404</p>
+            <p className="small mt-8">{ux.nfKicker}</p>
+            <h1 className="h2 mt-3">{ux.nfTitle}</h1>
+            <p className="lead mt-6">{ux.nfText}</p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link to="/" className="btn bg-[#e6ece6] text-[#0b0f0e] hover:bg-white">{ux.nfBack}</Link>
+              <button type="button" onClick={() => fx('terminal')} className="btn btn-line">{ux.term}</button>
             </div>
           </div>
         </section>

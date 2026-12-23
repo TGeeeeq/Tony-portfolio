@@ -1,88 +1,27 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Check, ArrowLeft, Sparkles, ExternalLink, Gift } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 import { PRICING, PROJECTS, REALIZATIONS, CONTACT } from '../mock';
 import { useLang } from '../contexts/LanguageContext';
-import Split from './Split';
+import { goTo } from '../lib/goto';
 
-// Decorative rotating dashed ring — echoes the hero "blockchain orbit".
-// Reuses .animate-spin-slow + .chain-block (defined in index.css, reduced-motion aware).
-function OrbitRing() {
-  const N = 8;
+function Head({ title, kind, text }) {
   return (
-    <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 opacity-70" aria-hidden="true">
-      <div className="absolute inset-0 animate-spin-slow">
-        <svg viewBox="0 0 200 200" className="w-full h-full">
-          <circle
-            cx="100"
-            cy="100"
-            r="84"
-            fill="none"
-            stroke="#e8b04a"
-            strokeOpacity="0.3"
-            strokeWidth="1"
-            strokeDasharray="2 6"
-          />
-          {Array.from({ length: N }, (_, i) => {
-            const a = (i / N) * Math.PI * 2;
-            const x = 100 + 84 * Math.cos(a);
-            const y = 100 + 84 * Math.sin(a);
-            return (
-              <rect
-                key={i}
-                className="chain-block"
-                x={x - 3.2}
-                y={y - 3.2}
-                width="6.4"
-                height="6.4"
-                fill="#e8b04a"
-                style={{ '--i': i }}
-                transform={`rotate(45 ${x} ${y})`}
-              />
-            );
-          })}
-        </svg>
+    <div className="reveal grid lg:grid-cols-12 gap-x-14 gap-y-4">
+      <h2 className="h2 lg:col-span-6">{title}</h2>
+      <div className="lg:col-span-6 lg:pt-3">
+        <p className="small font-[480]">{kind}</p>
+        <p className="lead mt-1">{text}</p>
       </div>
     </div>
   );
 }
 
-function TierCard({ tier, text, p, index }) {
-  const highlighted = !!tier.highlighted;
+function Tick({ items, className = '' }) {
   return (
-    <div
-      className={`reveal relative p-7 md:p-8 border bg-[#0e1a14]/40 backdrop-blur-sm overflow-hidden transition-all duration-500 hover:-translate-y-1 ${
-        highlighted
-          ? 'border-[#e8b04a]/55 bg-[#13221a]/60'
-          : 'border-[#e8b04a]/15 hover:border-[#e8b04a]/45'
-      }`}
-      style={{ transitionDelay: `${index * 0.08}s` }}
-    >
-      {highlighted && (
-        <>
-          <div className="tier-breathe pointer-events-none absolute -top-20 -right-20 w-52 h-52 rounded-full bg-[#e8b04a]/12 blur-3xl" />
-          <OrbitRing />
-          <span className="relative inline-flex items-center gap-1.5 mono text-[9px] tracking-[0.24em] uppercase text-[#07110c] bg-[#e8b04a] px-2.5 py-1 mb-4">
-            <Sparkles size={11} /> {p.highlightBadge}
-          </span>
-        </>
-      )}
-
-      <div className="relative">
-        <h4 className="serif text-2xl text-[#f1e9d8]">{text.name}</h4>
-        <div className="mt-3 mono text-[11px] tracking-[0.2em] uppercase text-[#e8b04a]/80">
-          {p.byAgreement}
-        </div>
-        <ul className="mt-6 space-y-2.5">
-          {text.includes.map((line, i) => (
-            <li key={i} className="flex items-start gap-2.5 text-[14px] text-[#f1e9d8]/80 leading-snug">
-              <Check size={15} className="text-[#86c35a] mt-0.5 flex-shrink-0" />
-              <span>{line}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    <ul className={`space-y-2.5 ${className}`}>
+      {items.map((x) => <li key={x} className="pl-5 relative before:content-[''] before:absolute before:left-0 before:top-[0.72em] before:w-2.5 before:h-px before:bg-current">{x}</li>)}
+    </ul>
   );
 }
 
@@ -90,268 +29,134 @@ export default function Services() {
   const { t, lang } = useLang();
   const p = t.pricing;
   const navigate = useNavigate();
-
-  const kindLabel = { pausal: p.kindPausal, project: p.kindProject, hourly: p.kindHourly };
-
   const sprava = PRICING.services.find((s) => s.id === 'sprava-webu');
   const tvorba = PRICING.services.find((s) => s.id === 'tvorba-webu');
-  const techText = p.services['technicke-prace'];
-  const caseStudies = [
-    PROJECTS.find((pr) => pr.id === 'nechmerust'),
-    PROJECTS.find((pr) => pr.id === 'csop'),
-    ...REALIZATIONS,
-  ].filter(Boolean);
+  const care = p.services['sprava-webu'], make = p.services['tvorba-webu'], tech = p.services['technicke-prace'];
+  const cases = [...['nechmerust', 'csop'].map((id) => PROJECTS.find((x) => x.id === id)), ...REALIZATIONS].filter(Boolean);
 
   const goContact = () => {
     navigate('/');
-    setTimeout(() => {
-      const el = document.getElementById('contact');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 140);
+    setTimeout(() => goTo('contact'), 200);
   };
 
   return (
-    <section className="section pt-36 md:pt-44 relative overflow-hidden">
-      {/* ambient glows */}
-      <div className="pointer-events-none absolute -top-20 -left-40 w-[600px] h-[600px] rounded-full bg-[#e8b04a]/8 blur-[120px]" />
-      <div className="pointer-events-none absolute top-1/2 -right-40 w-[500px] h-[500px] rounded-full bg-[#86c35a]/5 blur-[140px]" />
-
-      <div className="container-x relative">
-        {/* Header */}
-        <div className="max-w-3xl">
-          <div className="animate-fade-up" style={{ animationDelay: '0.05s' }}>
-            <span className="eyebrow">{p.kicker}</span>
+    <>
+      <section className="on-paper pt-32 md:pt-44 pb-16 md:pb-24" data-tone="paper">
+        <div className="wrap grid lg:grid-cols-12 gap-x-14 gap-y-10 items-end">
+          <div className="lg:col-span-7">
+            <h1 className="h1">{p.title}</h1>
+            <p className="lead mt-7">{p.subtitle}</p>
           </div>
-          <h1 className="heading-xl mt-6">
-            <Split text={p.title} accent={1} accentClass="gold-text" auto delay={150} />
-          </h1>
-          <p className="body-lg mt-7 animate-fade-up" style={{ animationDelay: '0.3s' }}>
-            {p.subtitle}
-          </p>
-        </div>
-
-        {/* Positioning */}
-        <div className="reveal r-blur mt-12 border-l-2 border-[#e8b04a]/40 pl-6 md:pl-8 max-w-3xl">
-          <p className="serif italic text-xl md:text-2xl text-[#f1e9d8]/90 leading-relaxed">
-            {p.statement}
-          </p>
-          <p className="mt-4 text-[#f1e9d8]/70 leading-relaxed">{p.forWhom}</p>
-        </div>
-
-        {/* Service 1 — Správa webu (paušál) */}
-        <div className="mt-16 md:mt-24">
-          <div className="reveal flex items-baseline gap-4 flex-wrap">
-            <h3 className="heading-lg text-[#f1e9d8]"><Split text={p.services['sprava-webu'].title} /></h3>
-            <span className="mono text-[10px] tracking-[0.24em] uppercase text-[#e8b04a]/70 border border-[#e8b04a]/25 px-2.5 py-1">
-              {kindLabel[sprava.kind]}
-            </span>
-          </div>
-          <p className="reveal body-lg mt-3 max-w-2xl">{p.services['sprava-webu'].description}</p>
-          <div className="mt-8 grid md:grid-cols-3 gap-4 md:gap-5 items-start">
-            {sprava.tiers.map((tier, i) => (
-              <TierCard
-                key={tier.key}
-                tier={tier}
-                text={p.services['sprava-webu'].tiers[tier.key]}
-                p={p}
-                index={i}
-              />
-            ))}
+          <div className="lg:col-span-5">
+            <p className="h3">{p.statement.replace(/e-mail/gi, (m) => m.replace('-', '\u2011'))}</p>
+            <p className="soft mt-4">{p.forWhom}</p>
           </div>
         </div>
+      </section>
 
-        {/* Service 2 — Tvorba webu (projektově) */}
-        <div className="mt-16 md:mt-24">
-          <div className="reveal flex items-baseline gap-4 flex-wrap">
-            <h3 className="heading-lg text-[#f1e9d8]"><Split text={p.services['tvorba-webu'].title} /></h3>
-            <span className="mono text-[10px] tracking-[0.24em] uppercase text-[#e8b04a]/70 border border-[#e8b04a]/25 px-2.5 py-1">
-              {kindLabel[tvorba.kind]}
-            </span>
-          </div>
-          <p className="reveal body-lg mt-3 max-w-2xl">{p.services['tvorba-webu'].description}</p>
-          <div className="mt-8 grid md:grid-cols-3 gap-4 md:gap-5">
-            {tvorba.items.map((item, i) => {
-              const it = p.services['tvorba-webu'].items[item.key];
-              return (
-                <div
-                  key={item.key}
-                  className="reveal border border-[#e8b04a]/15 bg-[#0e1a14]/40 backdrop-blur-sm p-6 transition-all duration-500 hover:border-[#e8b04a]/45 hover:-translate-y-1"
-                  style={{ transitionDelay: `${i * 0.08}s` }}
-                >
-                  <h4 className="serif text-xl text-[#f1e9d8] leading-tight">{it.name}</h4>
-                  <div className="mt-3 mono text-[11px] tracking-[0.2em] uppercase text-[#e8b04a]/80">
-                    {p.byAgreement}
+      <section className="band on-paper !pt-8" data-tone="paper">
+        <div className="wrap space-y-24 md:space-y-36">
+          <div className="rule pt-10">
+            <Head title={care.title} kind={p.kindPausal} text={care.description} />
+            <div className="mt-12 grid md:grid-cols-3 reveal">
+              {sprava.tiers.map((tier) => {
+                const x = care.tiers[tier.key];
+                return (
+                  <div key={tier.key} className={`p-7 lg:p-9 border border-[color:var(--line)] -mt-px md:mt-0 md:-ml-px ${tier.highlighted ? 'on-carbon rounded-[5px]' : ''}`}>
+                    <h3 className="h3">{x.name}</h3>
+                    <p className="small soft mt-1">{tier.highlighted ? `${p.highlightBadge}. ${p.byAgreement}` : p.byAgreement}</p>
+                    <Tick items={x.includes} className="mt-7" />
                   </div>
-                  <p className="mt-4 text-[14px] text-[#f1e9d8]/65 leading-relaxed">{it.note}</p>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="rule pt-10">
+            <Head title={make.title} kind={p.kindProject} text={make.description} />
+            <div className="mt-12 grid md:grid-cols-3 gap-x-10 gap-y-8 reveal">
+              {tvorba.items.map(({ key }) => (
+                <div key={key} className="rule pt-4">
+                  <h3 className="h3">{make.items[key].name}</h3>
+                  <p className="soft mt-2">{make.items[key].note}</p>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Realizace na míru — kompaktní ukázky práce */}
-          <div className="mt-12 md:mt-14">
-            <span className="reveal eyebrow block">{p.realizaceLabel}</span>
-            <div className="reveal mt-6 grid sm:grid-cols-2 gap-3 md:gap-4">
-              {caseStudies.map((r, i) => (
-                <div
-                  key={r.id}
-                  className="border border-[#e8b04a]/15 bg-[#0e1a14]/40 backdrop-blur-sm p-4 md:p-5 flex items-start gap-3.5 transition-all duration-500 hover:border-[#e8b04a]/45"
-                  style={{ transitionDelay: `${i * 0.06}s` }}
-                >
-                  <div className="flex-shrink-0 w-10 h-10 rounded-full bg-white border border-[#e8b04a]/20 overflow-hidden flex items-center justify-center">
-                    <img
-                      src={r.logo}
-                      alt={r.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-[85%] h-[85%] object-contain"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h4 className="serif text-base text-[#f1e9d8] leading-tight">{r.name}</h4>
-                      {r.website && (
-                        <a
-                          href={r.website}
-                          target="_blank"
-                          rel="noreferrer"
-                          aria-label={`${r.name} — ${t.projects.visit}`}
-                          className="text-[#f1e9d8]/40 hover:text-[#e8b04a] transition-colors duration-300"
-                        >
-                          <ExternalLink size={13} />
-                        </a>
-                      )}
-                    </div>
-                    <p className="mt-1 text-[13px] text-[#f1e9d8]/60 leading-snug">{r.summary[lang]}</p>
-                  </div>
+              ))}
+            </div>
+            <h3 className="h3 mt-20 reveal">{p.realizaceLabel}</h3>
+            <div className="mt-6 reveal">
+              {cases.map((r) => (
+                <div key={r.id} className="rule py-5 grid grid-cols-[52px_1fr] md:grid-cols-[52px_minmax(0,4fr)_minmax(0,6fr)_auto] gap-x-5 gap-y-1 items-center">
+                  <span className="w-[52px] h-[52px] rounded-full bg-white overflow-hidden grid place-items-center row-span-2 md:row-span-1">
+                    <img src={r.logo} alt="" loading="lazy" decoding="async" className="w-[84%] h-[84%] object-contain" />
+                  </span>
+                  <h4 className="font-[480] text-[19px] tracking-[-0.015em]">{r.name}</h4>
+                  <p className="soft small col-start-2 md:col-start-auto">{r.summary[lang]}</p>
+                  {r.website && <a className="link col-start-2 md:col-start-auto" href={r.website} target="_blank" rel="noreferrer" aria-label={`${r.name}, ${t.projects.visit}`}>{t.projects.visit} <ArrowUpRight size={16} aria-hidden="true" /></a>}
                 </div>
               ))}
             </div>
           </div>
-        </div>
 
-        {/* Service 3 — Technické práce (hodinově) */}
-        <div className="mt-16 md:mt-24">
-          <div className="reveal flex items-baseline gap-4 flex-wrap">
-            <h3 className="heading-lg text-[#f1e9d8]"><Split text={techText.title} /></h3>
-            <span className="mono text-[10px] tracking-[0.24em] uppercase text-[#e8b04a]/70 border border-[#e8b04a]/25 px-2.5 py-1">
-              {p.kindHourly}
-            </span>
-          </div>
-          <p className="reveal body-lg mt-3 max-w-2xl">{techText.description}</p>
-          <div className="reveal mt-8 border border-[#e8b04a]/15 bg-[#0e1a14]/40 backdrop-blur-sm p-7 md:p-9 grid md:grid-cols-12 gap-8 items-start">
-            <div className="md:col-span-4">
-              <span className="serif text-3xl text-[#e8b04a] leading-tight">{p.byAgreement}</span>
-              <div className="mt-5 inline-flex items-center gap-2 mono text-[10px] tracking-[0.2em] uppercase px-2.5 py-1 border border-[#86c35a]/40 text-[#9ae66e]">
-                <Sparkles size={12} /> {p.freeConsult}
-              </div>
-            </div>
-            <div className="md:col-span-8">
-              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5">
-                {techText.examples.map((ex, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-[14px] text-[#f1e9d8]/80">
-                    <Check size={15} className="text-[#86c35a] mt-0.5 flex-shrink-0" />
-                    <span>{ex}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-6 serif italic text-base text-[#f1e9d8]/55 leading-relaxed">{techText.note}</p>
+          <div className="rule pt-10">
+            <Head title={tech.title} kind={p.kindHourly} text={tech.description} />
+            <div className="mt-10 grid lg:grid-cols-12 gap-x-14 gap-y-6 reveal">
+              <p className="lg:col-span-6 soft max-w-[26em]">{tech.note}</p>
+              <Tick items={tech.examples} className="lg:col-span-6" />
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Pricing comparison — agency vs. me */}
-        {p.comparison && (
-          <div className="mt-16 md:mt-24">
-            <span className="reveal eyebrow block">{p.comparison.heading}</span>
-            <div className="reveal mt-8 overflow-x-auto">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr>
-                    <th className="text-left py-3 px-4 mono text-[10px] tracking-[0.22em] uppercase text-[#f1e9d8]/40 font-normal border-b border-[#e8b04a]/15 w-1/2" />
-                    <th className="text-right py-3 px-4 mono text-[10px] tracking-[0.22em] uppercase text-[#f1e9d8]/40 font-normal border-b border-[#e8b04a]/15">
-                      {p.comparison.agencyCol}
-                    </th>
-                    <th className="text-right py-3 px-4 mono text-[10px] tracking-[0.22em] uppercase text-[#e8b04a]/80 font-normal border-b border-[#e8b04a]/40">
-                      {p.comparison.meCol}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {p.comparison.rows.map((row, i) => (
-                    <tr key={i} className="group border-b border-[#e8b04a]/08 hover:bg-[#e8b04a]/04 transition-colors duration-200">
-                      <td className="py-4 px-4 text-[14px] text-[#f1e9d8]/80 leading-snug">{row.label}</td>
-                      <td className="py-4 px-4 text-right mono text-[13px] text-[#f1e9d8]/45">
-                        {row.agency}
-                      </td>
-                      <td className="py-4 px-4 text-right mono text-[13px] text-[#e8b04a] font-medium">
-                        {p.byAgreement}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="mt-5 text-[13px] text-[#f1e9d8]/40 leading-relaxed italic">{p.comparison.note}</p>
-            </div>
-          </div>
-        )}
-
-        {/* Scope note */}
-        {p.scopeNote && (
-          <div className="reveal mt-8 border-l-2 border-[#e8b04a]/30 pl-5 max-w-2xl">
-            <p className="serif italic text-[#f1e9d8]/70 leading-relaxed">{p.scopeNote}</p>
-          </div>
-        )}
-
-        {/* Barter */}
-        {p.barter && (
-          <div className="reveal mt-16 md:mt-20 border border-[#86c35a]/20 bg-[#0d130d]/40 backdrop-blur-sm p-7 md:p-9 relative overflow-hidden">
-            <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-[#86c35a]/08 blur-3xl" />
-            <div className="relative">
-              <h3 className="serif text-xl text-[#f1e9d8]">{p.barter.heading}</h3>
-              <p className="mt-3 text-[14px] text-[#f1e9d8]/70 leading-relaxed max-w-2xl">{p.barter.text}</p>
-            </div>
-          </div>
-        )}
-
-        {/* Grants — Google / Microsoft nonprofit programmes */}
-        {p.grants && (
-          <div className="reveal mt-4 border border-[#e8b04a]/20 bg-[#0e1a14]/40 backdrop-blur-sm p-7 md:p-9 relative overflow-hidden">
-            <div className="pointer-events-none absolute -bottom-12 -left-12 w-40 h-40 rounded-full bg-[#e8b04a]/08 blur-3xl" />
-            <div className="relative">
-              <h3 className="serif text-xl text-[#f1e9d8] flex items-center gap-2.5">
-                <Gift size={18} className="text-[#e8b04a] flex-shrink-0" />
-                {p.grants.heading}
-              </h3>
-              <p className="mt-3 text-[14px] text-[#f1e9d8]/70 leading-relaxed max-w-2xl">{p.grants.text}</p>
-            </div>
-          </div>
-        )}
-
-        {/* CTA */}
-        <div className="reveal mt-20 relative overflow-hidden border border-[#e8b04a]/20 bg-[#0e1a14]/50 p-8 md:p-12 text-center">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(232,176,74,0.08),transparent_70%)]" />
-          <div className="relative">
-            <h3 className="heading-lg text-[#f1e9d8]"><Split text={p.ctaHeading} /></h3>
-            <p className="body-lg mt-4 max-w-xl mx-auto">{p.ctaText}</p>
-            <div className="mt-8 flex items-center justify-center gap-4 flex-wrap">
-              <button onClick={goContact} className="btn-gold">{p.ctaButton}</button>
-              <a href={`mailto:${CONTACT.email}`} className="btn-ghost">{CONTACT.email}</a>
-            </div>
+      <section className="band on-carbon" data-tone="carbon">
+        <div className="wrap">
+          <h2 className="h2 max-w-[17em] reveal">{p.comparison.heading}</h2>
+          <table className="w-full mt-12 border-collapse reveal text-left">
+            <thead>
+              <tr className="small soft">
+                <td className="pb-3" />
+                <th scope="col" className="pb-3 pl-4 font-[inherit] text-right">{p.comparison.agencyCol}</th>
+                <th scope="col" className="pb-3 pl-4 font-[inherit] text-right">{p.comparison.meCol}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {p.comparison.rows.map((row) => (
+                <tr key={row.label} className="rule">
+                  <th scope="row" className="py-5 pr-2 font-[430]">{row.label}</th>
+                  <td className="py-5 pl-4 text-right tabular-nums soft max-sm:text-[15px]">{row.agency.replace(/(\d) (?=\d)/g, '$1\u00a0').replace(' Kč', '\u00a0Kč')}</td>
+                  <td className="py-5 pl-4 text-right text-[#ff8f76] max-sm:text-[15px]">{p.byAgreement}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="mt-8 grid lg:grid-cols-2 gap-x-14 gap-y-6 reveal">
+            <p className="small soft">{p.comparison.note}</p>
+            <p>{p.scopeNote}</p>
           </div>
         </div>
+      </section>
 
-        {/* Footer row: back */}
-        <div className="mt-12">
-          <Link
-            to="/"
-            className="group inline-flex items-center gap-2 text-[#f1e9d8]/70 hover:text-[#e8b04a] transition-colors duration-300 mono text-[11px] tracking-[0.26em] uppercase"
-          >
-            <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform duration-300" />
-            {p.back}
-          </Link>
+      <section className="split" data-tone="paper">
+        <div className="split-half split-day">
+          <h2 className="h3 !text-[clamp(1.5rem,2.4vw,2.2rem)]">{p.barter.heading}</h2>
+          <p className="soft mt-5 max-w-[32em]">{p.barter.text}</p>
         </div>
-      </div>
-    </section>
+        <div className="split-half on-carbon">
+          <h2 className="h3 !text-[clamp(1.5rem,2.4vw,2.2rem)]">{p.grants.heading}</h2>
+          <p className="soft mt-5 max-w-[32em]">{p.grants.text}</p>
+        </div>
+      </section>
+
+      <section className="band on-paper" data-tone="paper">
+        <div className="wrap reveal">
+          <h2 className="h1">{p.ctaHeading}</h2>
+          <p className="lead mt-6">{p.ctaText}</p>
+          <div className="mt-9 flex items-center gap-x-7 gap-y-3 flex-wrap">
+            <button type="button" onClick={goContact} className="btn btn-solid">{p.ctaButton}</button>
+            <a href={`mailto:${CONTACT.email}`} className="link">{CONTACT.email}</a>
+          </div>
+          <Link to="/" className="link mt-16">{p.back}</Link>
+        </div>
+      </section>
+    </>
   );
 }

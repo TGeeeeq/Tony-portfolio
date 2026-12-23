@@ -12,6 +12,11 @@ DirectoryIndex index.html index_forpsi.php
   RewriteRule ^ index.html [L]
 </IfModule>
 
+<IfModule mod_mime.c>
+  AddType model/gltf-binary .glb
+  AddType font/woff2 .woff2
+</IfModule>
+
 # Dlouhá cache pro hashované assety
 <IfModule mod_expires.c>
   ExpiresActive On
@@ -20,6 +25,8 @@ DirectoryIndex index.html index_forpsi.php
   ExpiresByType image/png "access plus 6 months"
   ExpiresByType image/jpeg "access plus 6 months"
   ExpiresByType image/webp "access plus 6 months"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType model/gltf-binary "access plus 1 month"
 </IfModule>
 <IfModule mod_headers.c>
   <FilesMatch "\.[0-9a-f]{8}\.(js|css)$">

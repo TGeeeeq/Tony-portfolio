@@ -1,3 +1,4 @@
+import { goTo } from './goto';
 import { fx } from './fx';
 import { riddim, sfx } from './riddim';
 
@@ -6,7 +7,7 @@ import { riddim, sfx } from './riddim';
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-const HOLLY = [
+export const HOLLY = [
   'Holly: “I’ve got an IQ of 6000 — same IQ as 6000 PE teachers.”',
   'Holly: “Emergency. There’s an emergency going on. It’s still going on.”',
   'Holly: “They’re dead, Dave. Everybody’s dead.”',
@@ -26,7 +27,7 @@ const CAT = ['Cat: “Stick a bandage on it. It’s a cute look.”', 'Cat: “W
 const SUITS = ['♠', '♥', '♦', '♣'];
 const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 
-function dealHand() {
+export function dealCards() {
   const deck = [];
   RANKS.forEach((r, ri) => SUITS.forEach((s) => deck.push({ r, ri, s })));
   for (let i = deck.length - 1; i > 0; i--) {
@@ -48,6 +49,11 @@ function dealHand() {
     groups[0] === 3 ? 'Three of a kind' :
     groups[0] === 2 && groups[1] === 2 ? 'Two pair' :
     groups[0] === 2 ? 'One pair' : 'High card — bluff it.';
+  return { hand, name };
+}
+
+function dealHand() {
+  const { hand, name } = dealCards();
   return [hand.map((c) => `${c.r}${c.s}`).join('  '), { t: `→ ${name}`, c: 'gold' }];
 }
 
@@ -68,9 +74,11 @@ export function makeCommands({ setLang, navigate, close, clear }) {
       'smeg · red alert · holly · kryten · rimmer · lister · cat · talkie · starbug · ace',
       'warp · engage · beam me up · matrix · red pill · blue pill · crawl · hal · 42 · 88mph',
       'tardis · exterminate · hello there · i\'ll be back · barrel roll · konami · stardate',
-      'deal (poker) · e4 (chess) · roll · riddim · stop · lang <cs|en|ru|es> · whoami · ls · sudo · clear · exit',
+      'deal (poker) · e4 (chess) · roll · riddim · stop · lang <cs|en|ru|es> · whoami · ls · sudo · reboot · clear · exit',
     ],
     '?': () => cmds.help(),
+    reboot: () => { fx('boot'); close(); return ['Rebooting HOLLY OS…']; },
+    boot: () => cmds.reboot(),
     whoami: () => ['guest@louka — but Holly thinks you look like a smeghead. Affectionately.'],
     ls: () => ['about.txt  projects/  services/  blog/  contact.sh  .secret_curry_recipe'],
     'cat .secret_curry_recipe': () => ['Permission denied. Lister has eaten it. Again.'],
@@ -102,7 +110,7 @@ export function makeCommands({ setLang, navigate, close, clear }) {
       close();
       setTimeout(() => {
         if (window.location.pathname !== '/') navigate('/');
-        setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 200);
+        setTimeout(() => goTo(id), 200);
       }, 200);
       return [`Accio ${arg}! 🧹`];
     },

@@ -1,120 +1,74 @@
 import React from 'react';
-import { ExternalLink, Instagram, ArrowUpRight } from 'lucide-react';
-import { PROJECTS } from '../mock';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+import { PROJECTS, SEAM } from '../mock';
 import { useLang } from '../contexts/LanguageContext';
-import Split from './Split';
+import SectionHead from './SectionHead';
 
-export const trackSpot = (e) => {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
-};
-
-// Project logo set inside a poker chip edged in the project's accent colour
-function Chip({ p, big }) {
-  const size = big ? 'w-24 h-24 md:w-32 md:h-32 lg:w-40 lg:h-40' : 'w-20 h-20';
+function Links({ p, t }) {
   return (
-    <div className={`relative ${size} flex-shrink-0 rounded-full p-[7px] transition-transform duration-700 group-hover:rotate-[360deg]`}
-      style={{ background: `repeating-conic-gradient(${p.accent} 0 18deg, #f1e9d8 18deg 30deg)` }}>
-      <div className="w-full h-full rounded-full p-[3px]" style={{ background: p.accent }}>
-        <div className="w-full h-full rounded-full bg-white overflow-hidden flex items-center justify-center">
-          <img
-            src={p.logo}
-            alt={p.name}
-            loading="lazy"
-            decoding="async"
-            className={p.id === 'impactly' ? 'w-[130%] h-[130%] max-w-none object-cover' : 'w-[80%] h-[80%] object-contain'}
-          />
-        </div>
-      </div>
+    <div className="mt-5 flex flex-wrap gap-x-7">
+      {p.website && <a className="link" href={p.website} target="_blank" rel="noreferrer">{t.projects.visit} <ArrowUpRight size={17} aria-hidden="true" /></a>}
+      {p.instagramUrl && <a className="link" href={p.instagramUrl} target="_blank" rel="noreferrer" aria-label={`${p.name}, ${t.projects.ig}`}>{p.instagram.replace(/^@?/, '@')}</a>}
     </div>
   );
 }
 
+function Plate({ p, ratio }) {
+  const inner = <img src={p.shot} alt="" width={1500} height={900} loading="lazy" decoding="async" />;
+  if (!p.shot) {
+    return (
+      <div className="plate grid place-items-center" style={{ aspectRatio: ratio, background: '#cfdcb4' }}>
+        <img src={p.logo} alt="" loading="lazy" decoding="async" className="!w-[46%] !h-auto aspect-square rounded-full !object-center" style={{ clipPath: 'circle(47.5% at 50% 50%)' }} />
+      </div>
+    );
+  }
+  return <a className="plate" href={p.website} target="_blank" rel="noreferrer" tabIndex={-1} aria-hidden="true" style={{ aspectRatio: ratio }}>{inner}</a>;
+}
+
+function Meta({ p, lang }) {
+  return <p className="small soft">{p.status[lang]}, {p.year.split(' ')[0]}</p>;
+}
+
 export default function Projects() {
   const { t, lang } = useLang();
-
+  const [first, ...rest] = [PROJECTS[0], PROJECTS[2], PROJECTS[1]];
   return (
-    <section id="projects" className="section">
-      <div className="container-x">
-        <div className="reveal flex items-end justify-between flex-wrap gap-6">
-          <div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <span className="eyebrow">{t.projects.kicker}</span>
-              <span className="move-tag"><span className="glyph">♗</span> 3. Bb5</span>
+    <section id="projects" className="band on-paper" data-tone="paper">
+      <div className="wrap">
+        <SectionHead label={t.projects.kicker} glyph="♘" move="2. Nc3 Nc6" />
+        <h2 className="h1 reveal">{t.projects.title}</h2>
+
+        <article className="mt-12 md:mt-16 reveal">
+          <Plate p={first} ratio="1500 / 760" />
+          <div className="mt-7 grid lg:grid-cols-12 gap-x-14 gap-y-5">
+            <div className="lg:col-span-5">
+              <h3 className="h2">{first.name}</h3>
+              <div className="mt-3"><Meta p={first} lang={lang} /></div>
             </div>
-            <h2 className="heading-lg mt-6"><Split text={t.projects.title} /></h2>
+            <div className="lg:col-span-7">
+              <p className="h3">{first.tagline[lang]}</p>
+              <p className="soft mt-4 max-w-[38em]">{first.description[lang]}</p>
+              <Links p={first} t={t} />
+            </div>
           </div>
-          <span className="mono text-[10px] tracking-[0.3em] uppercase text-[#f1e9d8]/35">
-            0{PROJECTS.length} · {lang === 'cs' ? 'v ruce' : lang === 'ru' ? 'на руке' : lang === 'es' ? 'en mano' : 'in hand'}
-          </span>
+        </article>
+
+        <div className="mt-20 md:mt-28 grid md:grid-cols-2 gap-x-10 lg:gap-x-14 gap-y-20">
+          {rest.map((p) => (
+            <article key={p.id} className="reveal">
+              <Plate p={p} ratio="1500 / 900" />
+              <h3 className="h3 !text-[clamp(1.6rem,2.4vw,2.2rem)] mt-7">{p.name}</h3>
+              <div className="mt-2"><Meta p={p} lang={lang} /></div>
+              <p className="mt-5 font-[430] max-w-[32em]">{p.tagline[lang]}</p>
+              <p className="soft mt-3 max-w-[34em]">{p.description[lang]}</p>
+              <Links p={p} t={t} />
+            </article>
+          ))}
         </div>
 
-        <div className="mt-12 grid lg:grid-cols-12 gap-5">
-          {PROJECTS.map((p, i) => {
-            const big = i === 0;
-            return (
-              <article
-                key={p.id}
-                onMouseMove={trackSpot}
-                className={`reveal ${i === 0 ? 'r-zoom' : i % 2 ? 'r-left' : 'r-right'} group spotlight panel overflow-hidden p-7 md:p-9 flex flex-col transition-all duration-500 hover:-translate-y-1 hover:border-[color:var(--acc)] ${
-                  big ? 'lg:col-span-12 lg:grid lg:grid-cols-12 lg:gap-x-10 lg:items-center' : 'lg:col-span-6'
-                }`}
-                style={{ '--acc': `${p.accent}88`, '--spot': `${p.accent}22`, transitionDelay: `${i * 0.08}s` }}
-              >
-                <div className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full blur-3xl opacity-25 group-hover:opacity-50 transition-opacity duration-700" style={{ background: p.accent }} />
-
-                <div className={`relative flex items-start justify-between gap-4 ${big ? 'lg:col-span-4 lg:flex-col lg:items-start lg:gap-6' : ''}`}>
-                  <Chip p={p} big={big} />
-                  <span
-                    className="mono text-[9.5px] tracking-[0.22em] uppercase px-2.5 py-1 rounded-full border leading-none"
-                    style={{ borderColor: `${p.accent}66`, color: p.accent }}
-                  >
-                    {p.status[lang]}
-                  </span>
-                </div>
-
-                <div className={`relative ${big ? 'mt-10 lg:mt-0 lg:col-span-8' : 'mt-7'}`}>
-                  <span className="mono text-[10px] tracking-[0.26em] uppercase text-[#f1e9d8]/35">{p.year}</span>
-                  <h3 className={`display mt-2 text-[#f1e9d8] leading-tight ${big ? 'text-3xl md:text-[2.6rem]' : 'text-2xl'}`}>{p.name}</h3>
-                  <p className={`serif italic mt-3 text-[#e8b04a]/90 leading-snug ${big ? 'text-2xl' : 'text-xl'}`}>{p.tagline[lang]}</p>
-                  {p.description?.[lang] && (
-                    <p className="mt-4 text-[15px] leading-relaxed text-[#f1e9d8]/62 max-w-xl">{p.description[lang]}</p>
-                  )}
-                </div>
-
-                <div className={`relative mt-7 flex items-center gap-2.5 flex-wrap ${big ? 'lg:col-start-5 lg:col-span-8' : ''}`}>
-                  {p.website && (
-                    <a
-                      href={p.website}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#f1e9d8] text-[#07110c] mono text-[10px] tracking-[0.18em] uppercase hover:bg-[#e8b04a] transition-colors duration-300"
-                    >
-                      <ExternalLink size={12} /> {t.projects.visit}
-                      <ArrowUpRight size={12} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </a>
-                  )}
-                  {p.instagramUrl && (
-                    <a
-                      href={p.instagramUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${p.name} — ${t.projects.ig}`}
-                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#f1e9d8]/18 text-[#f1e9d8]/75 hover:border-[#e8b04a] hover:text-[#e8b04a] transition-colors duration-300 mono text-[10px] tracking-[0.18em] uppercase"
-                    >
-                      <Instagram size={12} /> {p.instagram?.replace(/^@?/, '@')}
-                    </a>
-                  )}
-                  {!p.website && !p.instagramUrl && (
-                    <span className="mono text-[10px] tracking-[0.22em] uppercase text-[#e8b04a]/70 border border-dashed border-[#e8b04a]/40 rounded-full px-3.5 py-2">
-                      {t.projects.soon}
-                    </span>
-                  )}
-                </div>
-              </article>
-            );
-          })}
+        <div className="mt-16 rule pt-3">
+          <Link to="/sluzby" className="link">{(SEAM[lang] || SEAM.cs).moreWork} <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>
       </div>
     </section>

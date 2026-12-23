@@ -25,6 +25,7 @@ export const PROJECTS = [
     website: 'https://www.nechmerust.org',
     instagram: '@nech_me_rust',
     instagramUrl: 'https://instagram.com/nech_me_rust',
+    shot: '/media/work-nmr.webp',
     accent: '#d4a45a',
     year: '2021 — present',
     status: { cs: 'Aktivní', en: 'Active', ru: 'Активный', es: 'Activo' },
@@ -89,6 +90,7 @@ export const PROJECTS = [
     website: 'https://csoptrosecnici.cz',
     instagram: 'csoptrosecnici',
     instagramUrl: 'https://www.instagram.com/csoptrosecnici',
+    shot: '/media/work-csop.webp',
     accent: '#6ea8c4',
     year: '2024 — present',
     status: { cs: 'Aktivní', en: 'Active', ru: 'Активный', es: 'Activo' },
@@ -1223,7 +1225,7 @@ export const SERVICES_TEASER = {
   },
 };
 
-// Záliby — pás pod hero (ikony mapuje InterestsBand.jsx podle id)
+// Záliby — sekce Interests.jsx (stage podle id)
 export const INTERESTS = [
   { id: 'nature', cs: 'Příroda', en: 'Nature', ru: 'Природа', es: 'Naturaleza' },
   { id: 'code', cs: 'Kód', en: 'Code', ru: 'Код', es: 'Código' },
@@ -1305,5 +1307,89 @@ export const UI_EXTRAS = {
     nfTitle: 'Aquí no hay nada.\nSolo 3 millones de años de silencio.',
     nfText: 'Holly informa que esta página se perdió entre Júpiter y la pradera. Vuelve a casa — el curry sigue caliente.',
     nfBack: 'Volver a la pradera',
+  },
+};
+
+// 3D hero: living world vs. its digital twin
+export const SEAM = {
+  cs: {
+    living: 'Živý svět', twin: 'Digitální dvojče', drag: 'Posunout hranici mezi živým světem a digitálním dvojčetem',
+    roots: 'Kořeny v zemi.\nVědomí v kódu.',
+    rootsText: 'Podhoubí propojuje kořeny. Weby a aplikace stavím se stejným záměrem: spojovat to, co už žije.',
+    herd: { karel: 'Karel, osel', avala: 'Avala, kráva', pogo: 'Pogo, ovce' },
+    clock: 'Přepnout na hvězdné datum', menu: 'Menu', home: 'Úvod', where: 'Souřadnice',
+    models: '3D modely zvířat', portrait: 'Antonín Figueroa v černém klobouku', moreWork: 'Další realizace pro klienty',
+  },
+  en: {
+    living: 'Living world', twin: 'Digital twin', drag: 'Move the boundary between the living world and its digital twin',
+    roots: 'Roots in the earth.\nAwareness in the code.',
+    rootsText: 'Mycelium connects the roots. I build websites and apps with the same intent: linking what is already alive.',
+    herd: { karel: 'Karel, donkey', avala: 'Avala, cow', pogo: 'Pogo, sheep' },
+    clock: 'Switch to stardate', menu: 'Menu', home: 'Home', where: 'Coordinates',
+    models: '3D animal models', portrait: 'Antonín Figueroa in a black hat', moreWork: 'More client work',
+  },
+  ru: {
+    living: 'Живой мир', twin: 'Цифровой двойник', drag: 'Сдвинуть границу между живым миром и цифровым двойником',
+    roots: 'Корни в земле.\nСознание в коде.',
+    rootsText: 'Грибница соединяет корни. Сайты и приложения я создаю с тем же намерением: связывать то, что уже живёт.',
+    herd: { karel: 'Карел, осёл', avala: 'Авала, корова', pogo: 'Пого, овца' },
+    clock: 'Переключить на звёздную дату', menu: 'Меню', home: 'Главная', where: 'Координаты',
+    models: '3D-модели животных', portrait: 'Антонин Фигероа в чёрной шляпе', moreWork: 'Другие работы для клиентов',
+  },
+  es: {
+    living: 'Mundo vivo', twin: 'Gemelo digital', drag: 'Mover el límite entre el mundo vivo y su gemelo digital',
+    roots: 'Raíces en la tierra.\nConciencia en el código.',
+    rootsText: 'El micelio conecta las raíces. Creo webs y aplicaciones con la misma intención: unir lo que ya está vivo.',
+    herd: { karel: 'Karel, burro', avala: 'Avala, vaca', pogo: 'Pogo, oveja' },
+    clock: 'Cambiar a fecha estelar', menu: 'Menú', home: 'Inicio', where: 'Coordenadas',
+    models: 'Modelos 3D de animales', portrait: 'Antonín Figueroa con sombrero negro', moreWork: 'Más trabajos para clientes',
+  },
+};
+
+// Interests: each one opens a small playable thing (easter eggs, now findable)
+export const CABINET = {
+  cs: {
+    nature: ['Louka je nejhezčí po setmění.', 'Zhasnout louku', 'Rozsvítit'],
+    code: ['Web má vlastní palubní počítač. Klávesa ` nebo tlačítko vlevo dole.', 'Otevřít terminál'],
+    chess: ['Jezdcova procházka: každé pole právě jednou.'],
+    poker: ['Pět karet, žádné sázky.', 'Rozdat znovu'],
+    games: ['Louka Run: běhací hra se zvířaty z azylu. Výtěžek jde zvířatům.', 'Zahrát si', 'Tajný kód'],
+    hp: ['Kouzla fungují na celé stránce. Můžeš je i napsat na klávesnici.'],
+    rd: ['Holly, palubní počítač s IQ 6000, je k dispozici.', 'Zeptat se Holly', 'Červený poplach'],
+    ska: ['Syntetizovaný ska riddim, 152 BPM.'],
+    reggae: ['Stejná deska, jen se u ní víc pohupuj.'],
+  },
+  en: {
+    nature: ['The meadow is at its best after dark.', 'Turn off the meadow', 'Turn it back on'],
+    code: ['This site has its own ship’s computer. Press ` or use the button at the bottom left.', 'Open the terminal'],
+    chess: ['Knight’s tour: every square exactly once.'],
+    poker: ['Five cards, no bets.', 'Deal again'],
+    games: ['Louka Run: a runner game with animals from the sanctuary. Proceeds go to the animals.', 'Play it', 'Secret code'],
+    hp: ['Spells work across the whole page. You can also type them on your keyboard.'],
+    rd: ['Holly, the ship’s computer with an IQ of 6000, is standing by.', 'Ask Holly', 'Red alert'],
+    ska: ['A synthesised ska riddim, 152 BPM.'],
+    reggae: ['Same record, just sway a little more.'],
+  },
+  ru: {
+    nature: ['Луг красивее всего после заката.', 'Погасить луг', 'Включить свет'],
+    code: ['У сайта есть свой бортовой компьютер. Клавиша ` или кнопка слева внизу.', 'Открыть терминал'],
+    chess: ['Ход конём: каждое поле ровно один раз.'],
+    poker: ['Пять карт, без ставок.', 'Раздать снова'],
+    games: ['Louka Run: раннер с животными из приюта. Выручка идёт животным.', 'Играть', 'Секретный код'],
+    hp: ['Заклинания действуют на всей странице. Их можно и набрать на клавиатуре.'],
+    rd: ['Холли, бортовой компьютер с IQ 6000, на связи.', 'Спросить Холли', 'Красная тревога'],
+    ska: ['Синтезированный ска-риддим, 152 BPM.'],
+    reggae: ['Та же пластинка, просто покачивайся сильнее.'],
+  },
+  es: {
+    nature: ['La pradera es más bonita de noche.', 'Apagar la pradera', 'Encender la luz'],
+    code: ['Esta web tiene su propio ordenador de a bordo. Tecla ` o el botón de abajo a la izquierda.', 'Abrir la terminal'],
+    chess: ['El recorrido del caballo: cada casilla una sola vez.'],
+    poker: ['Cinco cartas, sin apuestas.', 'Repartir otra vez'],
+    games: ['Louka Run: un juego de correr con animales del santuario. La recaudación es para ellos.', 'Jugar', 'Código secreto'],
+    hp: ['Los hechizos funcionan en toda la página. También puedes escribirlos con el teclado.'],
+    rd: ['Holly, el ordenador de a bordo con un CI de 6000, está a la escucha.', 'Preguntar a Holly', 'Alerta roja'],
+    ska: ['Un riddim de ska sintetizado, 152 BPM.'],
+    reggae: ['El mismo disco, solo balancéate un poco más.'],
   },
 };

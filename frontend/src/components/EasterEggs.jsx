@@ -73,7 +73,7 @@ function Crawl({ t, onDone }) {
           <p>{t.about.p3}</p>
         </div>
       </div>
-      <div className="absolute bottom-4 inset-x-0 text-center mono text-[10px] tracking-[0.3em] text-[#e8b04a]/60">TAP / CLICK TO SKIP</div>
+      <div className="absolute bottom-4 inset-x-0 text-center mono text-[10px] tracking-[0.3em] text-[#ffe081]/70">TAP / CLICK TO SKIP</div>
     </div>
   );
 }
@@ -158,6 +158,7 @@ export default function EasterEggs() {
   }, [lang]);
 
   useEffect(() => {
+    document.documentElement.classList.toggle('is-nox', nox);
     if (!nox) return;
     const root = document.documentElement.style;
     const onMove = (e) => {
