@@ -39,7 +39,7 @@ function stencil(mat, ref) {
   return mat;
 }
 
-export async function createWorld(canvas, { small = false, tall = false, still = false, onReady } = {}) {
+export async function createWorld(canvas, { small = false, tall = false, still = false, frame = 0, onReady } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: !small, stencil: true, powerPreference: 'high-performance', alpha: true });
   renderer.autoClear = false;
   renderer.setClearColor(0x000000, 0);
@@ -482,7 +482,7 @@ export async function createWorld(canvas, { small = false, tall = false, still =
   const place = () => {
     const d = state.dive;
     const dist = (tall ? 27 : 23.5) - d * (tall ? 9 : 8);
-    const visW = 2 * Math.tan((camera.fov * Math.PI) / 360) * dist * camera.aspect;
+    const visW = 2 * Math.tan((camera.fov * Math.PI) / 360) * dist * (frame || camera.aspect);
     focus = tall ? 0.56 : 0.66;
     const shift = -(focus - 0.5) * visW * (1 - d);
     const eye = (tall ? 2.1 : 1.9) - d * 5.1;

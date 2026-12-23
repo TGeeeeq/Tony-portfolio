@@ -69,7 +69,7 @@ export default function Contact() {
           </div>
 
           <form onSubmit={handleSubmit} className="lg:col-span-7 reveal space-y-8">
-            <p className="mono text-[13px] soft" aria-hidden="true">holly@red-dwarf:~$ ./message --to tony</p>
+            <p className="font-mono text-[13px] soft" aria-hidden="true">holly@red-dwarf:~$ ./message --to tony</p>
             <input type="checkbox" name="botcheck" tabIndex="-1" autoComplete="off" style={{ display: 'none' }} aria-hidden="true" />
             <div className="grid md:grid-cols-2 gap-8">
               <label className="block">

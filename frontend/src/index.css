@@ -64,6 +64,7 @@ a, button { cursor: pointer; }
 ::selection { background: var(--poppy); color: #fff; }
 
 code, .mono { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; }
+.term-panel:not(.is-open) .mono { font-family: ui-monospace, monospace; }
 .display { font-weight: 480; letter-spacing: -0.03em; }
 .glyph { font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif; font-variant-emoji: text; }
 
@@ -113,6 +114,10 @@ code, .mono { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; }
 .solid .bar-day { background: rgba(241, 243, 235, 0.98); border-bottom: 1px solid rgba(19, 26, 21, 0.1); }
 .solid .bar-twin { background: rgba(11, 15, 14, 0.98); border-bottom: 1px solid rgba(230, 236, 230, 0.1); }
 .brand { font-weight: 480; font-size: 17px; letter-spacing: -0.015em; min-height: 44px; display: inline-flex; align-items: center; gap: 11px; white-space: nowrap; }
+.af-logo { position: relative; display: inline-block; flex: none; }
+.af-logo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ring-slow { animation: spin-slow 24s linear infinite; }
+.ring-rev { animation: spin-slow 32s linear infinite reverse; }
 .bar-twin .brand { font-variation-settings: 'SHRP' 100; }
 .nav-link { font-size: 15px; padding: 11px 12px; position: relative; }
 .nav-link::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 7px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
@@ -123,10 +128,22 @@ code, .mono { font-family: 'JetBrains Mono Variable', ui-monospace, monospace; }
 
 /* === Hero === */
 .hero { position: relative; height: 230svh; background: var(--carbon); }
-.stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; overflow: clip; --sx: 200vw; --so: 0px; touch-action: pan-y; background: linear-gradient(#a9c3cc, #dfe6d8 46%, #f0ead2 58%, #b4bf94 66%, #72823d 74%, #64752f); }
+.stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; overflow: clip; --sx: 66vw; --so: 6svh; touch-action: pan-y; background: linear-gradient(#a9c3cc, #dfe6d8 46%, #f0ead2 58%, #b4bf94 66%, #72823d 74%, #64752f); }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s; }
 .stage.is-live canvas { opacity: 1; }
-.stage.is-still { background-image: var(--still); background-size: cover; background-position: 60% 50%; }
+/* Stills of both worlds, framed exactly like the live scene that later fades
+   in over them. --ih is the picture height. */
+.poster { position: absolute; inset: 0; --ih: max(100svh, 560px, 45.4vw); background-repeat: no-repeat; background-size: auto var(--ih); background-position: calc(66vw - var(--ih) * 1.456) 100%; }
+.poster-day { background-image: var(--day-w); clip-path: polygon(0 0, calc(var(--sx) + var(--so) + 1px) 0, calc(var(--sx) - var(--so) + 1px) 100%, 0 100%); }
+.poster-twin { background-color: var(--carbon); background-image: var(--twin-w); clip-path: polygon(calc(var(--sx) + var(--so)) 0, 200vw 0, 200vw 100%, calc(var(--sx) - var(--so)) 100%); }
+@media (max-aspect-ratio: 4/5) {
+  .stage { --sx: 56vw; }
+  .poster { --ih: max(100svh, 560px, 131.5vw); background-position-x: calc(56vw - var(--ih) * 0.4276); }
+  .poster-day { background-image: var(--day-t); }
+  .poster-twin { background-image: var(--twin-t); }
+}
+html.is-nox .poster-day { filter: brightness(0.3) saturate(0.6); }
+.stage.is-live .poster { visibility: hidden; transition: visibility 0s 1s; }
 .side { position: absolute; inset: 0; pointer-events: none; }
 .side-day { color: var(--ink); --soft: rgba(19, 26, 21, 0.86); --line: rgba(19, 26, 21, 0.45); clip-path: polygon(0 0, calc(var(--sx) + var(--so)) 0, calc(var(--sx) - var(--so)) 100%, 0 100%); }
 .side-twin { color: var(--signal); --soft: rgba(230, 236, 230, 0.82); --line: rgba(230, 236, 230, 0.45); --acc: #ff6b4a; clip-path: polygon(calc(var(--sx) + var(--so)) 0, 200vw 0, 200vw 100%, calc(var(--sx) - var(--so)) 100%); }
@@ -144,7 +161,6 @@ html.is-nox.at-hero .side-day .btn-line:not(:hover) { background: rgba(11, 15, 1
 .hero-roots { position: absolute; left: 0; right: 0; bottom: clamp(48px, 11svh, 120px); opacity: var(--roots, 0); translate: 0 calc((1 - var(--roots, 0)) * 40px); }
 .seam-line { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: rgba(255, 255, 255, 0.75); transform: translateX(var(--sx)) skewX(-6.843deg); pointer-events: none; }
 .seam-grip { position: absolute; left: 0; top: 79%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; transform: translateX(calc(var(--sx) - var(--so) * 0.58)); cursor: ew-resize; touch-action: none; box-shadow: 0 2px 14px rgba(0, 0, 0, 0.28); transition: opacity 0.3s, scale 0.2s; opacity: var(--copy, 1); }
-.stage:not(.is-live) .seam-grip, .stage:not(.is-live) .seam-line { visibility: hidden; }
 .side-twin .btn.is-focus { outline: 2px solid var(--signal); outline-offset: 3px; }
 .seam-grip:hover { scale: 1.08; }
 .stage.is-dragging, .stage.is-dragging * { cursor: ew-resize !important; user-select: none; }
@@ -351,7 +367,7 @@ body.leviosa main section:nth-child(odd) > div { --lr: -1.5deg; animation-delay:
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero { height: 160svh; }
-  .vinyl-spin, .footstep, .starbug, .route-wipe, .card-face { animation: none !important; }
+  .vinyl-spin, .ring-slow, .ring-rev, .footstep, .starbug, .route-wipe, .card-face { animation: none !important; }
   .route-wipe { display: none; }
   .footstep { opacity: 0.4; }
   .reveal { opacity: 1; transform: none; transition: none; }

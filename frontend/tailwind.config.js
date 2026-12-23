@@ -2,7 +2,10 @@
 module.exports = {
     darkMode: ["class"],
     content: [
-    "./src/**/*.{js,jsx,ts,tsx}",
+    "./src/*.{js,jsx}",
+    "./src/{lib,contexts,blog}/**/*.{js,jsx}",
+    "./src/components/*.{js,jsx}",
+    "./src/components/ui/{sonner,matrix-rain}.jsx",
     "./public/index.html"
   ],
   theme: {

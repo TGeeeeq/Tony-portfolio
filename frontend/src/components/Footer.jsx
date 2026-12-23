@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import AFLogo from './AFLogo';
 import { useLang } from '../contexts/LanguageContext';
 import Clock from './Clock';
 import { CONTACT, SEAM, UI_EXTRAS } from '../mock';
@@ -45,7 +46,10 @@ export default function Footer() {
     <footer className="on-carbon pb-24 min-[1400px]:pb-10" data-tone="carbon">
       <div className="wrap">
         <div className="rule pt-10 grid md:grid-cols-12 gap-10">
-          <p className="h3 md:col-span-6 max-w-[14em]">{t.footer.tagline}</p>
+          <div className="md:col-span-6 flex items-start gap-5">
+            <AFLogo size={64} />
+            <p className="h3 max-w-[14em]">{t.footer.tagline}</p>
+          </div>
           <div className="md:col-span-3 small">
             <p className="soft">{t.contact.kicker}</p>
             <a className="link" href={`mailto:${CONTACT.email}`}>E-mail</a><br />

@@ -8,6 +8,9 @@ DirectoryIndex index.html index_forpsi.php
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
+  # chybějící soubor je 404, ne úvodní stránka
+  RewriteRule ^(static|media|models|\.well-known)/ - [R=404,L]
+  RewriteRule \.(js|css|map|json|txt|xml|webp|jpg|png|glb|woff2)$ - [R=404,L]
   # vše ostatní obsluž index.html (client-side router)
   RewriteRule ^ index.html [L]
 </IfModule>
