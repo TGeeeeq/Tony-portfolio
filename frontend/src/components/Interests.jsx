@@ -3,7 +3,7 @@ import { CABINET, INTERESTS, UI_EXTRAS } from '../mock';
 import { useLang } from '../contexts/LanguageContext';
 import { fx } from '../lib/fx';
 import { riddim, sfx } from '../lib/riddim';
-import { dealCards } from '../lib/commands';
+import { dealCards } from '../lib/cards';
 import SectionHead from './SectionHead';
 import KnightsTour from './KnightsTour';
 import VinylPlayer from './VinylPlayer';

@@ -137,7 +137,7 @@ export default function Terminal() {
         aria-expanded={open}
         className={`term-fab fixed z-[96] left-3 bottom-3 md:left-5 md:bottom-5 flex items-center justify-center h-12 w-12 rounded-full border border-white/25 bg-[#0b0f0e] text-[#e6ece6] hover:border-white transition duration-300 ${open ? 'opacity-0 pointer-events-none' : ''} ${tucked ? 'translate-y-20' : ''}`}
       >
-        <span className="mono text-[14px]">&gt;<span className="term-caret">_</span></span>
+        <span className="font-mono text-[14px]">&gt;<span className="term-caret">_</span></span>
       </button>
 
       <div

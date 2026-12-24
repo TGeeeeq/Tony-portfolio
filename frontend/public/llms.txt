@@ -1,0 +1,19 @@
+# Antonín Figueroa
+
+> Osobní web Antonína Figueroy, vývojáře, spolutvůrce neziskovky Nech mě růst a člena ochranářského spolku ČSOP Trosečníci Ostrov. Web je česky, anglicky, rusky a španělsky.
+
+Antonín Figueroa vyvíjí weby, aplikace a hry. Zároveň se stará o zvířata v azylu Nech mě růst a pracuje v terénu v ochraně přírody.
+
+## Stránky
+
+- [Úvod](https://www.antoninfigueroa.cz/): kdo je Antonín Figueroa, projekty, záliby a kontakt
+- [Služby](https://www.antoninfigueroa.cz/sluzby): nabídka tvorby webů, ceny a možnosti platby včetně výměnného obchodu
+- [Blog](https://www.antoninfigueroa.cz/blog): texty o přírodě, zvířatech a technologiích
+
+## Projekty
+
+- [Nech mě růst](https://www.nechmerust.org): azyl pro zvířata a komunita
+- [Louka Run](https://www.nechmerust.org/loukarun): hra se zvířaty z azylu
+- [ČSOP Trosečníci Ostrov](https://csoptrosecnici.cz): ochranářský spolek
+- [Škola pokojný bojovník](https://www.skolapokojnybojovnik.cz): web školy bojových umění
+- [Vejce Chvalov](https://www.vejcechvalov.cz): web malé farmy

@@ -100,7 +100,7 @@ export default function Header() {
       <div className={`bar ${twin ? 'bar-twin' : 'bar-day'}`} aria-hidden={twin || undefined}>
         <div className="wrap">
           <button type="button" onClick={goHome} className="brand" aria-label={`Antonín Figueroa, ${s.home}`} {...tab}>
-            <AFLogo size={30} />
+            <AFLogo size={42} />
             <span>Antonín Figueroa</span>
           </button>
           <nav className="hidden lg:flex items-center" aria-label={twin ? undefined : s.menu}>
@@ -130,7 +130,7 @@ export default function Header() {
       {open && createPortal(
         <div className="fixed inset-0 z-[98] on-carbon flex flex-col overflow-y-auto" role="dialog" aria-modal="true" aria-label={s.menu}>
           <div className="wrap w-full flex items-center justify-between h-[68px] shrink-0">
-            <span className="brand"><AFLogo size={30} /> Antonín Figueroa</span>
+            <span className="brand"><AFLogo size={42} /> Antonín Figueroa</span>
             <button type="button" autoFocus onClick={() => setOpen(false)} aria-label={s.close} className="w-11 h-11 -mr-2 grid place-items-center"><X size={22} /></button>
           </div>
           <nav className="wrap w-full flex-1 flex flex-col justify-center py-8">

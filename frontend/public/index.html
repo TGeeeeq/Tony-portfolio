@@ -10,6 +10,7 @@
         <meta name="description" content="Antonín Figueroa — vývojář, spolutvůrce Nech mě růst a ochránce přírody. Projekty na průsečíku AI, blockchainu a vědomého žití: Nech mě růst, Impactly, ČSOP Trosečníci Ostrov." />
         <meta name="keywords" content="Antonín Figueroa, Antonin Figueroa, tony figueroa, tony_figueroa_, vývojář, neziskovka, ochrana přírody, AI, blockchain, Nech mě růst, Impactly, ČSOP Trosečníci Ostrov, vědomé žití" />
         <meta name="author" content="Antonín Figueroa" />
+        <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM summary" />
         <link rel="canonical" href="https://www.antoninfigueroa.cz" />
 
         <!-- Open Graph -->
@@ -68,6 +69,18 @@
         work correctly both with client-side routing and a non-root public URL.
         Learn how to configure a non-root public URL by running `npm run build`.
         -->
+        <script>
+            if (location.pathname === "/") {
+                var tall = matchMedia("(max-aspect-ratio: 4/5)").matches ? "t" : "w";
+                ["day", "twin"].forEach(function (k) {
+                    var l = document.createElement("link");
+                    l.rel = "preload";
+                    l.as = "image";
+                    l.href = "/media/hero-" + k + "-" + tall + ".webp";
+                    document.head.appendChild(l);
+                });
+            }
+        </script>
         <title>Antonín Figueroa — Vývojář, Ochránce Přírody & Zakladatel Nech mě růst</title>
         <script>window.addEventListener("error",function(e){if(e.error instanceof DOMException&&e.error.name==="DataCloneError"&&e.message&&e.message.includes("PerformanceServerTiming")){e.stopImmediatePropagation();e.preventDefault()}},true);</script>
     </head>

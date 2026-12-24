@@ -3,15 +3,15 @@ import './App.css';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { LanguageProvider } from './contexts/LanguageContext';
 import Portfolio from './components/Portfolio';
-import { Toaster } from './components/ui/sonner';
-import EasterEggs from './components/EasterEggs';
 import CookieConsent from './components/CookieConsent';
-import Terminal from './components/Terminal';
-import BootIntro from './components/BootIntro';
+import { whenQuiet } from './lib/quiet';
+import './lib/early';
 // Vedlejší routy načítáme líně, ať homepage nestahuje jejich kód
 const ServicesPage = lazy(() => import('./components/ServicesPage'));
 const BlogListPage = lazy(() => import('./components/BlogListPage'));
 const BlogPostPage = lazy(() => import('./components/BlogPostPage'));
+// Volitelné: když se nestáhne, web musí běžet dál
+const Extras = lazy(() => import('./components/Extras').catch(() => ({ default: () => null })));
 const NotFound = lazy(() => import('./components/NotFound'));
 
 // Při každé změně URL se stránka vyroluje nahoru
@@ -84,6 +84,8 @@ function Shell({ children }) {
 
 function Layout() {
   useLittleEggs();
+  const [quiet, setQuiet] = useState(false);
+  useEffect(() => whenQuiet(() => setQuiet(true)), []);
   return (
     <div className="App relative">
       <div id="page">
@@ -98,12 +100,9 @@ function Layout() {
           </Routes>
         </Suspense>
       </div>
-      <Toaster theme="dark" position="top-center" />
       <CookieConsent />
-      <EasterEggs />
-      <Terminal />
+      {quiet && <Suspense fallback={null}><Extras /></Suspense>}
       <RouteWipe />
-      <BootIntro />
     </div>
   );
 }

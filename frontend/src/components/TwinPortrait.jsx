@@ -56,7 +56,7 @@ export default function TwinPortrait({ alt }) {
 
   return (
     <div ref={box} className="twin-photo">
-      <img ref={img} src={ASSETS.photo} alt={alt} width={900} height={900} loading="lazy" decoding="async" draggable={false} />
+      <img ref={img} src={ASSETS.photo} srcSet={`/media/tf-660.webp 660w, ${ASSETS.photo} 900w`} sizes="(min-width: 1024px) 46vw, 92vw" alt={alt} width={900} height={900} loading="lazy" decoding="async" draggable={false} />
       <canvas ref={cv} aria-hidden="true" />
       <div className="cut" aria-hidden="true" />
     </div>

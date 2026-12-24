@@ -3,11 +3,14 @@ import { MoveHorizontal } from 'lucide-react';
 import { useLang } from '../contexts/LanguageContext';
 import { SEAM } from '../mock';
 import { onFx } from '../lib/fx';
+import { forced3d, hasGpu } from '../lib/gpu';
+import { whenQuiet } from '../lib/quiet';
 import { goTo } from '../lib/goto';
 import Clock from './Clock';
 import Starbug from './Starbug';
 
 const TILT = 0.12;
+const STILLS = Object.fromEntries(['day-w', 'twin-w', 'day-t', 'twin-t'].map((k) => [`--${k}`, `url(/media/hero-${k}.webp)`]));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const isNox = () => document.documentElement.classList.contains('is-nox');
 const ease = (t) => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); };
@@ -92,7 +95,7 @@ function HeroStage({ onTurn }) {
     let world = null, raf = 0, dead = false, visible = true, last = 0, slow = 0, frames = 0, tall = false, turnTm;
     let W = 1, H = 1;
     const home = () => (W / H < 0.8 ? 0.56 : 0.66);
-    let aim = null, seam = 1.25, drag = null, start = 0;
+    let aim = null, seam = 0, drag = null, start = 0, drawn = 0, awake = 0;
 
     const progress = () => {
       const r = section.getBoundingClientRect();
@@ -123,21 +126,30 @@ function HeroStage({ onTurn }) {
     const frame = (now) => {
       raf = 0;
       if (dead) return;
-      const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
-      if (world && last && !document.hidden && frames++ > 20) {
-        slow = slow * 0.95 + (now - last) * 0.05;
-        if (frames > 80 && slow > 30) { frames = 0; slow = 0; world.lowerQuality(); }
+      // Longer gaps are a hidden tab or a pause between scrolls, not slow drawing
+      const gap = now - last;
+      if (world && !reduce && last && gap < 400 && frames++ > 20) {
+        slow = slow * 0.95 + gap * 0.05;
+        if (frames > 80 && slow > 30) {
+          const hopeless = slow > 60 && !forced3d;
+          frames = 0;
+          slow = 0;
+          if (!world.lowerQuality() && hopeless) { rest(); return; }
+        }
       }
       last = now;
-      const goal = aim ?? home();
-      if (world) {
-        if (!start) start = now;
-        const intro = reduce ? 1 : ease((now - start) / 1700);
-        const sway = reduce || drag || aim !== null ? 0 : Math.sin((now - start) / 2600) * 0.008;
-        const to = 1.25 + (goal + sway - 1.25) * intro;
-        seam += (to - seam) * (drag ? 0.5 : intro < 1 ? 1 : 1 - Math.exp(-dt * 6));
-        if (reduce) seam = goal;
+      // On phones the breeze alone gets by with half the frames
+      if (world && !reduce && W < 820 && !drag && now > awake && now - drawn < 30) {
+        raf = requestAnimationFrame(frame);
+        return;
       }
+      const dt = Math.min(0.05, (now - drawn) / 1000 || 0.016);
+      drawn = now;
+      if (world && !start) start = now;
+      const sway = !world || reduce || drag || aim !== null ? 0 : Math.sin((now - start) / 2600) * 0.008;
+      const to = (aim ?? home()) + sway;
+      seam = reduce ? to : seam + (to - seam) * (drag ? 0.5 : 1 - Math.exp(-dt * 6));
+      const moving = Math.abs(to - seam) > 0.0005;
       const { p, sx } = layout();
       if (world) {
         world.state.seam = sx / W;
@@ -150,14 +162,15 @@ function HeroStage({ onTurn }) {
           });
         }
       }
-      if (visible && world && !reduce) raf = requestAnimationFrame(frame);
+      if (visible && !reduce && (world || moving)) raf = requestAnimationFrame(frame);
     };
-    const kick = () => { if (!raf && !dead) raf = requestAnimationFrame(frame); };
+    const kick = () => { awake = performance.now() + 600; if (!raf && !dead) raf = requestAnimationFrame(frame); };
 
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight;
       if (w === W && h === H) return;
       W = w; H = h;
+      if (!world && aim === null) seam = home();
       world?.resize(W, H);
       layout();
       kick();
@@ -174,14 +187,14 @@ function HeroStage({ onTurn }) {
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      root.classList.toggle('at-hero', visible && !!world);
+      root.classList.toggle('at-hero', visible);
       if (visible) { last = 0; kick(); } else { cancelAnimationFrame(raf); raf = 0; }
     });
     io.observe(section);
 
     const setAim = (v) => { aim = clamp(v, 0.04, 0.96); kick(); };
     const onDown = (e) => {
-      if (e.button || !world || progress() > 0.2) return;
+      if (e.button || progress() > 0.2) return;
       const onGrip = grip.current.contains(e.target);
       if (!onGrip && e.target.closest('a, button')) return;
       if (!onGrip && e.pointerType === 'mouse' && Math.abs(e.clientX - seam * W) > 60) return;
@@ -201,7 +214,7 @@ function HeroStage({ onTurn }) {
     const onUp = () => { drag = null; el.classList.remove('is-dragging'); };
     const onKey = (e) => {
       const step = { ArrowLeft: -0.05, ArrowRight: 0.05, Home: -1, End: 1 }[e.key];
-      if (step === undefined || !world) return;
+      if (step === undefined) return;
       e.preventDefault();
       setAim((aim ?? home()) + step);
     };
@@ -221,12 +234,15 @@ function HeroStage({ onTurn }) {
       kick();
     });
 
-    const fail = () => {
-      if (dead) return;
-      el.style.setProperty('--still', 'url(/media/hero-still.webp)');
-      el.classList.add('is-still');
-      seam = 1.25;
-      layout();
+    const hideBoxes = () => Object.values(boxes.current).forEach((b) => { if (b) b.style.visibility = 'hidden'; });
+    // Too slow a machine goes back to the stills
+    const rest = () => {
+      const w = world;
+      world = null;
+      el.classList.remove('is-live');
+      hideBoxes();
+      setTimeout(() => w.dispose(), 1000);
+      kick();
     };
     const boot = async () => {
       try {
@@ -238,21 +254,20 @@ function HeroStage({ onTurn }) {
         if (dead) { w.dispose(); return; }
         world = w;
         world.state.night = isNox() ? 1 : 0;
-        root.classList.toggle('at-hero', visible);
         world.resize(W, H);
         if (W / H < 0.8 !== tall) turnTm = setTimeout(onTurn, 250);
         el.classList.add('is-live');
         kick();
-      } catch { fail(); }
+      } catch { /* the stills stay */ }
     };
-    const idle = window.requestIdleCallback ? requestIdleCallback(boot, { timeout: 900 }) : setTimeout(boot, 200);
-    const onLost = (e) => { e.preventDefault(); world = null; el.classList.remove('is-live'); root.classList.remove('at-hero'); fail(); };
+    const offQuiet = whenQuiet(() => { if (!dead && hasGpu()) boot(); });
+    const onLost = (e) => { e.preventDefault(); world = null; el.classList.remove('is-live'); hideBoxes(); kick(); };
     const cv = canvas.current;
     cv.addEventListener('webglcontextlost', onLost);
 
     return () => {
       dead = true;
-      if (window.cancelIdleCallback) cancelIdleCallback(idle); else clearTimeout(idle);
+      offQuiet();
       clearTimeout(redTm);
       clearTimeout(turnTm);
       cancelAnimationFrame(raf);
@@ -291,10 +306,11 @@ function HeroStage({ onTurn }) {
     if (i >= 0) to[i]?.classList.toggle('is-focus', e.type === 'focus' && e.target.matches(':focus-visible'));
   };
 
-
   return (
     <section id="top" ref={hero} className="hero" data-tone="seam">
-      <div ref={stage} className="stage no-roots">
+      <div ref={stage} className="stage no-roots" style={STILLS}>
+        <div className="poster poster-day" />
+        <div className="poster poster-twin" />
         <canvas ref={canvas} aria-hidden="true" />
         <div className="side side-day" onFocus={mirror} onBlur={mirror}><Copy go={goTo} /></div>
         <div className="side side-twin" aria-hidden="true">

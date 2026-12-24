@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { toast } from 'sonner';
 import { fx, onFx } from '../lib/fx';
 
 // Starbug (Red Dwarf's shuttle) drifts across the hero sky now and then;
@@ -10,7 +9,7 @@ export default function Starbug() {
   useEffect(() => onFx(({ type }) => type === 'starbug' && setRun((r) => r + 1)), []);
 
   const hail = () => {
-    toast('Starbug 1: “Lister to Holly — we’ve found a curry planet!”');
+    import('sonner').then(({ toast }) => toast('Starbug 1: “Lister to Holly — we’ve found a curry planet!”')).catch(() => {});
     fx('terminal');
   };
 
